@@ -28,59 +28,12 @@
             border-bottom: 2px solid #06b6d4;
             color: #06b6d4;
         }
-        .timeline::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 18px;
-            height: 100%;
-            width: 4px;
-            background: #1e293b; /* slate-800 */
-            border-radius: 2px;
+        .mission-card {
+            transition: all 0.2s ease-in-out;
         }
-        .timeline-item .dot {
-            position: absolute;
-            left: 0;
-            top: 5px;
-            transform: translateX(-50%);
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background-color: #06b6d4; /* cyan-500 */
-            border: 4px solid #1e293b; /* slate-800 */
-        }
-        .gauge-container {
-            width: 250px;
-            height: 125px;
-            position: relative;
-            overflow: hidden;
-        }
-        .gauge-background, .gauge-fill {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 200%;
-            border-radius: 50%;
-            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
-        }
-        .gauge-background {
-            background-color: #334155; /* slate-700 */
-        }
-        .gauge-fill {
-            background-color: #22d3ee; /* cyan-400 */
-            transform: rotate(0deg);
-            transition: transform 0.7s ease-in-out;
-        }
-        .gauge-cover {
-            position: absolute;
-            top: 25%;
-            left: 12.5%;
-            width: 75%;
-            height: 150%;
-            background-color: #0f172a; /* slate-900 */
-            border-radius: 50%;
-            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        .mission-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
     </style>
 </head>
@@ -99,7 +52,7 @@
                     Análise 2024
                 </button>
                 <button id="tab-2028" class="main-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-400 hover:text-cyan-400">
-                    Central de Comando 2028
+                    Jornada do Candidato 2028
                 </button>
             </nav>
         </div>
@@ -208,120 +161,102 @@
             </div>
         </div>
 
-        <!-- Conteúdo da Aba 2028 -->
+        <!-- Conteúdo da Aba 2028: Jornada do Candidato -->
         <div id="content-2028" class="hidden space-y-8">
             <div class="bg-gray-800 p-8 rounded-xl shadow-2xl space-y-16">
                 
-                <!-- 1. Meta Realista -->
-                 <section id="meta">
+                <!-- 1. Dashboard de Crescimento -->
+                <section id="growth-dashboard">
                      <div class="text-center mb-12">
-                         <h2 class="text-4xl font-bold text-white">Sua Meta para 2028</h2>
-                         <p class="mt-2 text-lg text-slate-400">Um objetivo claro, baseado nas regras do TSE para Blumenau (15 cadeiras).</p>
+                         <h2 class="text-4xl font-bold text-white">Dashboard de Crescimento</h2>
+                         <p class="mt-2 text-lg text-slate-400">Sua evolução na jornada para a vitória em 2028.</p>
                      </div>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-                        <div class="space-y-6">
-                            <div class="bg-slate-700 p-6 rounded-lg shadow-lg">
-                                <h3 class="font-bold text-white">Ponto de Partida (2024)</h3>
-                                <p class="text-3xl font-bold text-cyan-400">319 votos</p>
+                        <div class="text-center">
+                            <p class="text-sm text-cyan-400">Nível de Influência</p>
+                            <p class="text-8xl font-extrabold text-white" id="influenceLevel">1</p>
+                            <div class="w-full bg-slate-700 rounded-full h-4 mt-2">
+                                <div id="influenceProgress" class="bg-cyan-500 h-4 rounded-full transition-all duration-500" style="width: 10%"></div>
                             </div>
-                            <div class="bg-slate-700 p-6 rounded-lg shadow-lg ring-2 ring-amber-400">
-                                <h3 class="font-bold text-amber-300">Cláusula de Desempenho (10% do QE)</h3>
-                                <p class="text-3xl font-bold text-amber-300">~729 votos</p>
-                                <p class="text-sm text-slate-400">Sua meta mínima individual para ser eleito.</p>
-                            </div>
+                            <p class="text-sm mt-2"><span id="influenceProgressText">10/100</span> XP para o próximo nível</p>
                         </div>
-                        <div class="bg-slate-900 p-8 rounded-xl shadow-2xl text-center">
-                            <h3 class="text-2xl font-bold text-white mb-4">Sua Meta Pessoal de Votos</h3>
-                            <input type="number" id="goalInput" value="3000" class="bg-slate-700 text-white text-center text-5xl font-bold w-full rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                            <div class="relative flex justify-center mt-6">
-                                <div class="gauge-container">
-                                    <div class="gauge-background"></div>
-                                    <div class="gauge-fill" id="gaugeFill"></div>
-                                    <div class="bg-slate-900 gauge-cover"></div>
-                                </div>
-                                <div class="absolute bottom-0 text-center">
-                                     <p class="text-4xl font-bold text-white" id="gapToGoalText">2681</p>
-                                    <p class="text-slate-400">votos a conquistar</p>
-                                </div>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-slate-900 p-6 rounded-lg text-center">
+                                <p class="text-4xl font-bold text-teal-400" id="missionsCount">0</p>
+                                <p class="text-slate-400">Missões Concluídas</p>
+                            </div>
+                             <div class="bg-slate-900 p-6 rounded-lg text-center">
+                                <p class="text-4xl font-bold text-sky-400" id="contactsCount">0</p>
+                                <p class="text-slate-400">Conexões na Rede</p>
+                            </div>
+                             <div class="bg-slate-900 p-6 rounded-lg text-center">
+                                <p class="text-4xl font-bold text-amber-400" id="flagsCount">0</p>
+                                <p class="text-slate-400">Bandeiras Definidas</p>
+                            </div>
+                             <div class="bg-slate-900 p-6 rounded-lg text-center">
+                                <p class="text-4xl font-bold text-indigo-400" id="engagementScore">0</p>
+                                <p class="text-slate-400">Engajamento</p>
                             </div>
                         </div>
                     </div>
                 </section>
                 
-                <!-- 2. Roadmap Interativo -->
-                <section id="roadmap">
+                <!-- 2. Módulo de Missões -->
+                <section id="missions">
                     <div class="text-center mb-12">
-                        <h2 class="text-4xl font-bold text-white">Roadmap Interativo para a Vitória</h2>
-                        <p class="mt-2 text-lg text-slate-400">Marque as tarefas concluídas e acompanhe seu progresso.</p>
-                        <div class="w-full bg-slate-700 rounded-full h-4 mt-4">
-                            <div id="roadmapProgress" class="bg-green-500 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                        <p class="text-sm mt-2"><span id="roadmapProgressText">0%</span> do plano concluído.</p>
+                        <h2 class="text-4xl font-bold text-white">Módulo de Missões</h2>
+                        <p class="mt-2 text-lg text-slate-400">Cada ação concluída é um passo em direção à vitória.</p>
                     </div>
-                    <div class="relative timeline" id="roadmap-container">
-                        <!-- Itens do Roadmap serão inseridos aqui -->
-                    </div>
-                </section>
-                
-                <!-- 3. Bússola de Pautas -->
-                <section id="pautas">
-                    <div class="text-center mb-12">
-                        <h2 class="text-4xl font-bold text-white">Bússola de Pautas</h2>
-                        <p class="mt-2 text-lg text-slate-400">Defina suas bandeiras e conecte-as aos bairros certos.</p>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                            <div class="bg-slate-900 p-6 rounded-lg">
-                                <h3 class="text-xl font-bold mb-4">Cadastrar Nova Pauta</h3>
-                                <div class="space-y-4">
-                                    <input type="text" id="pautaInput" placeholder="Ex: Transporte Público Eficiente" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                                    <select id="pautaBairroSelect" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
-                                    <button id="addPautaBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar Pauta</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="bg-slate-900 p-6 rounded-lg">
-                             <h3 class="text-xl font-bold mb-4">Pautas Definidas</h3>
-                             <div id="pautasList" class="space-y-3 max-h-64 overflow-y-auto">
-                                <!-- Pautas serão listadas aqui -->
-                                <p class="text-slate-400">Nenhuma pauta cadastrada.</p>
-                             </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 4. CRM de Lideranças -->
-                <section id="crm">
-                    <div class="text-center mb-12">
-                        <h2 class="text-4xl font-bold text-white">Conexões Estratégicas (CRM)</h2>
-                        <p class="mt-2 text-lg text-slate-400">Mapeie e gerencie seus contatos e lideranças em cada bairro.</p>
-                    </div>
-                     <div class="bg-slate-900 p-6 rounded-lg">
-                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                             <input type="text" id="crmName" placeholder="Nome do Contato" class="md:col-span-2 w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                             <select id="crmBairro" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
-                             <select id="crmStatus" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                                <option>A Contactar</option>
-                                <option>Neutro</option>
-                                <option>Apoiador</option>
-                                <option>Liderança</option>
-                             </select>
+                     <div class="bg-slate-900 p-6 rounded-lg mb-8">
+                         <h3 class="text-xl font-bold mb-4 text-white">Adicionar Nova Missão</h3>
+                         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                             <input type="text" id="missionInput" placeholder="Descrição da missão..." class="md:col-span-3 w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                             <select id="missionBairroSelect" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+                             <button id="addMissionBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar</button>
                          </div>
-                         <button id="addContactBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar Contato</button>
                      </div>
-                     <div class="mt-6 overflow-x-auto">
-                        <table class="w-full text-left text-sm">
-                             <thead class="text-gray-400 uppercase">
-                                <tr><th class="p-3">Nome</th><th class="p-3">Bairro</th><th class="p-3">Status</th><th class="p-3">Ações</th></tr>
-                             </thead>
-                             <tbody id="crmTableBody" class="divide-y divide-gray-700">
-                                <!-- Contatos serão listados aqui -->
-                                <tr><td colspan="4" class="p-4 text-center text-slate-400">Nenhum contato cadastrado.</td></tr>
-                             </tbody>
-                        </table>
+                     <div id="missionsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Missões serão listadas aqui -->
                      </div>
                 </section>
-
+                
+                 <!-- 3. Bandeiras e CRM -->
+                <section id="pautas-crm">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Bandeiras -->
+                        <div>
+                            <div class="text-center mb-8">
+                                <h2 class="text-4xl font-bold text-white">Bandeiras da Campanha</h2>
+                                <p class="mt-2 text-lg text-slate-400">Defina suas pautas e mensagens chave.</p>
+                            </div>
+                             <div class="bg-slate-900 p-6 rounded-lg">
+                                <div class="flex gap-4">
+                                    <input type="text" id="flagInput" placeholder="Ex: Segurança nos Bairros" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                    <button id="addFlagBtn" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Criar</button>
+                                </div>
+                                <div id="flagsList" class="mt-4 space-y-2"></div>
+                            </div>
+                        </div>
+                        <!-- CRM -->
+                        <div>
+                             <div class="text-center mb-8">
+                                <h2 class="text-4xl font-bold text-white">Rede de Apoio (CRM)</h2>
+                                <p class="mt-2 text-lg text-slate-400">Construa sua base de contatos estratégicos.</p>
+                            </div>
+                             <div class="bg-slate-900 p-6 rounded-lg">
+                                <div class="space-y-4">
+                                     <input type="text" id="crmName" placeholder="Nome do Contato" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                     <select id="crmBairro" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+                                     <select id="crmStatus" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                        <option>A Contactar</option> <option>Neutro</option> <option>Apoiador</option> <option>Liderança</option>
+                                     </select>
+                                     <button id="addContactBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar Contato</button>
+                                </div>
+                                <div id="crmList" class="mt-4 space-y-2 max-h-48 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -485,152 +420,185 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- TAB 2028 LOGIC ---
     const initTab2028 = () => {
-        // Meta
-        const goalInput = document.getElementById('goalInput');
-        const gaugeFill = document.getElementById('gaugeFill');
-        const gapToGoalText = document.getElementById('gapToGoalText');
         
-        const baselineVotes = 319;
-        const projectedQE = 7292;
+        let state = {
+            missions: JSON.parse(localStorage.getItem('missions_gg')) || [],
+            flags: JSON.parse(localStorage.getItem('flags_gg')) || [],
+            contacts: JSON.parse(localStorage.getItem('contacts_gg')) || [],
+            xp: 0,
+            level: 1,
+        };
 
-        const updateDashboard2028 = () => {
-            const goal = parseInt(goalInput.value) || 0;
-            const needed = Math.max(0, goal - baselineVotes);
+        const xpPerMission = 10;
+        const xpPerContact = 5;
+        const xpPerFlag = 2;
+        const xpToNextLevel = (level) => 100 * level;
+
+        // General
+        const bairroOptions = allBairros.map(b => `<option value="${b}">${b}</option>`).join('');
+
+        // Dashboard
+        const influenceLevel = document.getElementById('influenceLevel');
+        const influenceProgress = document.getElementById('influenceProgress');
+        const influenceProgressText = document.getElementById('influenceProgressText');
+        const missionsCount = document.getElementById('missionsCount');
+        const contactsCount = document.getElementById('contactsCount');
+        const flagsCount = document.getElementById('flagsCount');
+        const engagementScore = document.getElementById('engagementScore');
+
+        const updateDashboard = () => {
+            const completedMissions = state.missions.filter(m => m.done).length;
+            state.xp = (completedMissions * xpPerMission) + (state.contacts.length * xpPerContact) + (state.flags.length * xpPerFlag);
             
-            if (gapToGoalText) {
-                gapToGoalText.textContent = needed.toLocaleString('pt-BR');
+            let currentLevel = 1;
+            let xpForNext = xpToNextLevel(currentLevel);
+            while (state.xp >= xpForNext) {
+                currentLevel++;
+                xpForNext += xpToNextLevel(currentLevel);
             }
-            if (gaugeFill) {
-                const percentageOfQE = Math.min((goal / projectedQE) * 100, 100);
-                const rotation = (percentageOfQE / 100) * 180;
-                gaugeFill.style.transform = `rotate(${rotation}deg)`;
-            }
+            state.level = currentLevel;
+            
+            const xpForCurrentLevel = (currentLevel > 1) ? [...Array(currentLevel-1).keys()].reduce((acc, val) => acc + xpToNextLevel(val + 1), 0) : 0;
+            const levelXp = state.xp - xpForCurrentLevel;
+            const requiredXp = xpToNextLevel(currentLevel);
+            
+            influenceLevel.textContent = state.level;
+            influenceProgress.style.width = `${(levelXp / requiredXp) * 100}%`;
+            influenceProgressText.textContent = `${levelXp}/${requiredXp} XP para o próximo nível`;
+            
+            missionsCount.textContent = completedMissions;
+            contactsCount.textContent = state.contacts.length;
+            flagsCount.textContent = state.flags.length;
+            engagementScore.textContent = state.xp;
         };
-        if(goalInput) {
-            goalInput.addEventListener('input', updateDashboard2028);
-            goalInput.addEventListener('change', () => { if(!goalInput.value) goalInput.value = 0; updateDashboard2028(); });
-        }
         
-        // Roadmap
-        const roadmapContainer = document.getElementById('roadmap-container');
-        const roadmapProgress = document.getElementById('roadmapProgress');
-        const roadmapProgressText = document.getElementById('roadmapProgressText');
-        const roadmapItems = [
-            { year: 2025, title: 'Construção de Capital Político', tasks: ['Mapeamento Social', 'Fortalecimento da Presença Digital', 'Agenda de Escuta'] },
-            { year: 2026, title: 'Expansão da Rede', tasks: ['Organização de Pequenos Eventos', 'Definição de Bandeiras', 'Formação de Grupo de Apoio'] },
-            { year: 2027, title: 'Posicionamento e Voz', tasks: ['Apresentação de Projetos e Propostas', 'Relações com a Imprensa', 'Solidificação da Base'] },
-            { year: 2028, title: 'Execução de Campanha', tasks: ['Lançamento da Campanha', 'Agenda Intensa de Rua', 'Mobilização Final'] }
-        ];
-        let totalTasks = 0;
-        roadmapContainer.innerHTML = roadmapItems.map(item => {
-            totalTasks += item.tasks.length;
-            return `
-                <div class="mb-12 timeline-item"><div class="dot"></div><div class="ml-10">
-                    <time class="mb-1 text-sm font-normal leading-none text-cyan-300">${item.year} - ANO ${item.year - 2024}: ${item.title.split(' ')[0].toUpperCase()}</time>
-                    <h3 class="text-2xl font-semibold text-white">${item.title}</h3>
-                    <div class="mt-4 space-y-2">
-                        ${item.tasks.map(task => `
-                            <label class="flex items-center space-x-3 text-slate-300">
-                                <input type="checkbox" class="roadmap-task bg-gray-700 border-gray-500 rounded text-cyan-500 focus:ring-cyan-600">
-                                <span>${task}</span>
-                            </label>
-                        `).join('')}
-                    </div>
-                </div></div>`;
-        }).join('');
-        
-        const updateRoadmapProgress = () => {
-            const checkedTasks = document.querySelectorAll('.roadmap-task:checked').length;
-            const progress = (checkedTasks / totalTasks) * 100;
-            roadmapProgress.style.width = `${progress}%`;
-            roadmapProgressText.textContent = `${Math.round(progress)}%`;
-        };
-        document.querySelectorAll('.roadmap-task').forEach(task => task.addEventListener('change', updateRoadmapProgress));
-        
-        // Pautas
-        const pautaInput = document.getElementById('pautaInput');
-        const pautaBairroSelect = document.getElementById('pautaBairroSelect');
-        const addPautaBtn = document.getElementById('addPautaBtn');
-        const pautasList = document.getElementById('pautasList');
-        let pautas = JSON.parse(localStorage.getItem('pautas_gg')) || [];
-        
-        const renderPautas = () => {
-            if (pautas.length === 0) {
-                pautasList.innerHTML = '<p class="text-slate-400">Nenhuma pauta cadastrada.</p>';
+        // Missions
+        const missionInput = document.getElementById('missionInput');
+        const missionBairroSelect = document.getElementById('missionBairroSelect');
+        missionBairroSelect.innerHTML = bairroOptions;
+        const addMissionBtn = document.getElementById('addMissionBtn');
+        const missionsList = document.getElementById('missionsList');
+
+        const renderMissions = () => {
+            const missions = state.missions;
+            if (missions.length === 0) {
+                missionsList.innerHTML = '<p class="text-slate-400 text-center col-span-full">Nenhuma missão adicionada. Comece a planejar suas ações!</p>';
                 return;
             }
-            pautasList.innerHTML = pautas.map((pauta, index) => `
-                <div class="bg-slate-800 p-3 rounded-lg flex justify-between items-center">
+            missionsList.innerHTML = missions.map((mission, index) => `
+                <div class="mission-card bg-slate-900 p-4 rounded-lg shadow-lg flex flex-col justify-between ${mission.done ? 'opacity-50' : ''}">
                     <div>
-                        <p class="font-bold text-white">${pauta.text}</p>
-                        <p class="text-xs text-cyan-400">${pauta.bairro}</p>
+                        <p class="font-bold text-white">${mission.text}</p>
+                        <p class="text-xs text-cyan-400 mt-1">${mission.bairro}</p>
                     </div>
-                    <button class="delete-pauta-btn text-red-400 hover:text-red-300" data-index="${index}">✖</button>
+                    <div class="flex justify-between items-center mt-4">
+                        <label class="flex items-center space-x-2 text-sm ${mission.done ? 'text-green-400' : 'text-slate-400'}">
+                            <input type="checkbox" class="mission-checkbox bg-gray-700 border-gray-500 rounded text-cyan-500 focus:ring-cyan-600" data-index="${index}" ${mission.done ? 'checked' : ''}>
+                            <span>Concluída</span>
+                        </label>
+                        <button class="delete-mission-btn text-red-500 hover:text-red-400 text-xs" data-index="${index}">Remover</button>
+                    </div>
                 </div>
             `).join('');
         };
-        addPautaBtn.addEventListener('click', () => {
-            if (pautaInput.value.trim() === '') return;
-            pautas.push({ text: pautaInput.value, bairro: pautaBairroSelect.value });
-            localStorage.setItem('pautas_gg', JSON.stringify(pautas));
-            pautaInput.value = '';
-            renderPautas();
+        addMissionBtn.addEventListener('click', () => {
+            if(missionInput.value.trim() === '') return;
+            state.missions.push({text: missionInput.value, bairro: missionBairroSelect.value, done: false});
+            localStorage.setItem('missions_gg', JSON.stringify(state.missions));
+            missionInput.value = '';
+            renderMissions();
         });
-        pautasList.addEventListener('click', (e) => {
-            if (e.target.classList.contains('delete-pauta-btn')) {
-                pautas.splice(e.target.dataset.index, 1);
-                localStorage.setItem('pautas_gg', JSON.stringify(pautas));
-                renderPautas();
+        missionsList.addEventListener('click', (e) => {
+            if(e.target.classList.contains('mission-checkbox')) {
+                state.missions[e.target.dataset.index].done = e.target.checked;
+            }
+            if(e.target.classList.contains('delete-mission-btn')) {
+                state.missions.splice(e.target.dataset.index, 1);
+            }
+            localStorage.setItem('missions_gg', JSON.stringify(state.missions));
+            renderMissions();
+            updateDashboard();
+        });
+
+        // Flags
+        const flagInput = document.getElementById('flagInput');
+        const addFlagBtn = document.getElementById('addFlagBtn');
+        const flagsList = document.getElementById('flagsList');
+        
+        const renderFlags = () => {
+             if (state.flags.length === 0) {
+                flagsList.innerHTML = '<p class="text-slate-400 text-sm">Nenhuma bandeira definida.</p>';
+                return;
+            }
+            flagsList.innerHTML = state.flags.map((flag, index) => `
+                <div class="bg-slate-800 px-3 py-2 rounded-lg flex justify-between items-center">
+                    <span class="font-semibold text-white">${flag}</span>
+                    <button class="delete-flag-btn text-red-400 hover:text-red-300" data-index="${index}">✖</button>
+                </div>
+            `).join('');
+        };
+        addFlagBtn.addEventListener('click', () => {
+            if(flagInput.value.trim() === '') return;
+            state.flags.push(flagInput.value);
+            localStorage.setItem('flags_gg', JSON.stringify(state.flags));
+            flagInput.value = '';
+            renderFlags();
+            updateDashboard();
+        });
+        flagsList.addEventListener('click', (e) => {
+            if(e.target.classList.contains('delete-flag-btn')) {
+                state.flags.splice(e.target.dataset.index, 1);
+                localStorage.setItem('flags_gg', JSON.stringify(state.flags));
+                renderFlags();
+                updateDashboard();
             }
         });
 
         // CRM
         const crmName = document.getElementById('crmName');
         const crmBairro = document.getElementById('crmBairro');
+        crmBairro.innerHTML = bairroOptions;
         const crmStatus = document.getElementById('crmStatus');
         const addContactBtn = document.getElementById('addContactBtn');
-        const crmTableBody = document.getElementById('crmTableBody');
-        let contacts = JSON.parse(localStorage.getItem('contacts_gg')) || [];
+        const crmList = document.getElementById('crmList');
 
         const statusColors = { "A Contactar": "bg-gray-500", "Neutro": "bg-yellow-500", "Apoiador": "bg-green-500", "Liderança": "bg-cyan-500" };
         const renderContacts = () => {
-            if (contacts.length === 0) {
-                crmTableBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Nenhum contato cadastrado.</td></tr>';
+            if (state.contacts.length === 0) {
+                crmList.innerHTML = '<p class="text-slate-400 text-sm">Nenhum contato na rede.</p>';
                 return;
             }
-            crmTableBody.innerHTML = contacts.map((contact, index) => `
-                <tr class="hover:bg-gray-700/50">
-                    <td class="p-3 font-bold">${contact.name}</td>
-                    <td class="p-3">${contact.bairro}</td>
-                    <td class="p-3"><span class="px-2 py-1 text-xs font-semibold rounded-full ${statusColors[contact.status]} text-white">${contact.status}</span></td>
-                    <td class="p-3"><button class="delete-contact-btn text-red-400 hover:text-red-300" data-index="${index}">Remover</button></td>
-                </tr>
+            crmList.innerHTML = state.contacts.map((contact, index) => `
+                 <div class="bg-slate-800 p-3 rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-white">${contact.name} <span class="text-xs text-slate-400 font-light">- ${contact.bairro}</span></p>
+                        <p class="text-xs"><span class="px-2 py-0.5 text-xs font-semibold rounded-full ${statusColors[contact.status]} text-white">${contact.status}</span></p>
+                    </div>
+                    <button class="delete-contact-btn text-red-400 hover:text-red-300" data-index="${index}">✖</button>
+                </div>
             `).join('');
         };
         addContactBtn.addEventListener('click', () => {
             if (crmName.value.trim() === '') return;
-            contacts.push({ name: crmName.value, bairro: crmBairro.value, status: crmStatus.value });
-            localStorage.setItem('contacts_gg', JSON.stringify(contacts));
+            state.contacts.push({ name: crmName.value, bairro: crmBairro.value, status: crmStatus.value });
+            localStorage.setItem('contacts_gg', JSON.stringify(state.contacts));
             crmName.value = '';
             renderContacts();
+            updateDashboard();
         });
-        crmTableBody.addEventListener('click', (e) => {
+        crmList.addEventListener('click', (e) => {
             if (e.target.classList.contains('delete-contact-btn')) {
-                contacts.splice(e.target.dataset.index, 1);
-                localStorage.setItem('contacts_gg', JSON.stringify(contacts));
+                state.contacts.splice(e.target.dataset.index, 1);
+                localStorage.setItem('contacts_gg', JSON.stringify(state.contacts));
                 renderContacts();
+                updateDashboard();
             }
         });
-
-        // Populate selects
-        const bairroOptions = allBairros.map(b => `<option value="${b}">${b}</option>`).join('');
-        pautaBairroSelect.innerHTML = bairroOptions;
-        crmBairro.innerHTML = bairroOptions;
         
         // Initial renders for tab 2028
-        updateDashboard2028();
-        updateRoadmapProgress();
-        renderPautas();
+        updateDashboard();
+        renderMissions();
+        renderFlags();
         renderContacts();
     };
 
