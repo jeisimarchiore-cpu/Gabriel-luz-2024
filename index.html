@@ -13,7 +13,7 @@
         }
         .chart-container {
             position: relative;
-            height: 55vh;
+            height: 65vh;
             width: 100%;
         }
         /* Custom scrollbar */
@@ -21,9 +21,8 @@
         ::-webkit-scrollbar-track { background: #1f2937; }
         ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
-        .tab-button.active {
-            background-color: #0891b2;
-            color: #ffffff;
+        .location-row {
+            cursor: pointer;
         }
     </style>
 </head>
@@ -36,10 +35,14 @@
         </header>
 
         <!-- Métricas Principais -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
                 <h2 class="text-lg font-semibold text-gray-400 mb-2">Total de Votos</h2>
-                <p class="text-5xl font-bold text-white" id="totalVotes">319</p>
+                <p class="text-5xl font-bold text-white" id="totalVotes">-</p>
+            </div>
+             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                <h2 class="text-lg font-semibold text-gray-400 mb-2">Locais Alcançados</h2>
+                <p class="text-5xl font-bold text-white" id="totalLocations">-</p>
             </div>
             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
                 <h2 class="text-lg font-semibold text-gray-400 mb-2">Local de Maior Votação</h2>
@@ -65,6 +68,7 @@
                 <table class="w-full text-left text-sm">
                     <thead class="text-gray-400 uppercase tracking-wider">
                         <tr>
+                            <th class="p-3">#</th>
                             <th class="p-3 sticky left-0 bg-gray-800">Local de Votação</th>
                             <th class="p-3">Bairro</th>
                             <th class="p-3 text-right">Seus Votos</th>
@@ -81,29 +85,31 @@
             </div>
         </div>
 
-        <!-- Visualização Interativa -->
+        <!-- Mapa Estratégico de Batalha -->
         <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
-            <div class="flex flex-wrap items-center justify-between mb-6">
-                <h2 class="text-2xl font-bold text-white">Visualização Interativa</h2>
-                <div id="tabs" class="flex space-x-2 bg-gray-700 rounded-lg p-1">
-                    <button class="tab-button active flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="bairros">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" /><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z" /></svg>
-                        <span>Desempenho</span>
-                    </button>
-                    <button class="tab-button flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="concorrencia">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>
-                        <span>Concorrência</span>
-                    </button>
-                    <button class="tab-button flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="oportunidades">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
-                        <span>Oportunidades</span>
-                    </button>
-                </div>
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-white">Mapa Estratégico de Batalha</h2>
+                <p class="text-gray-400 mt-2">Visualize os territórios, sua influência e as áreas com maior potencial de votos.</p>
             </div>
             <div class="chart-container">
-                <canvas id="interactiveChart"></canvas>
+                <canvas id="strategicMapChart"></canvas>
+            </div>
+             <div class="flex justify-center flex-wrap gap-4 mt-4 text-xs text-gray-400">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-gray-600"></span>
+                    <span>Tamanho do Bairro = Total de Eleitores</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-cyan-500"></span>
+                    <span>Seu Círculo de Influência = Seus Votos</span>
+                </div>
+                 <div class="flex items-center gap-2">
+                    <span class="font-bold text-amber-400">Cor do Bairro</span>
+                    <span>= Potencial de Votos (Abstenções + B/N)</span>
+                </div>
             </div>
         </div>
+
 
         <!-- Estratégias -->
         <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
@@ -121,11 +127,11 @@
                 </details>
                 <details class="bg-amber-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-amber-500">
                     <summary class="font-semibold text-lg text-amber-300">3. Conquistar os Ausentes e Indecisos</summary>
-                    <p class="mt-3 text-gray-300">O Mapa de Oportunidades mostra locais com alta abstenção e votos brancos/nulos. <strong>Ação:</strong> Crie uma campanha específica para esses locais, com uma mensagem que dialogue com a insatisfação. Uma simples ação de incentivo ao comparecimento pode trazer dezenas de novos votos.</p>
+                    <p class="mt-3 text-gray-300">O Mapa de Batalha destaca em âmbar os bairros com mais votos a serem conquistados. <strong>Ação:</strong> Crie uma campanha específica para esses locais, com uma mensagem que dialogue com a insatisfação. Uma simples ação de incentivo ao comparecimento pode trazer dezenas de novos votos.</p>
                 </details>
                 <details class="bg-red-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-red-500">
                     <summary class="font-semibold text-lg text-red-300">4. Mapear e Neutralizar a Concorrência</summary>
-                    <p class="mt-3 text-gray-300">O gráfico mostra que no bairro <strong>Velha</strong>, por exemplo, <strong>João da Silva</strong> é seu principal concorrente. <strong>Ação:</strong> Estude o perfil e a mensagem desses concorrentes diretos e elabore uma comunicação que mostre seus diferenciais em relação a eles.</p>
+                    <p class="mt-3 text-gray-300">No Mapa, passe o mouse sobre bairros chave como a <strong>Velha</strong> para ver que <strong>João da Silva</strong> é seu principal concorrente ali. <strong>Ação:</strong> Estude o perfil e a mensagem desses concorrentes diretos e elabore uma comunicação que mostre seus diferenciais.</p>
                 </details>
             </div>
         </div>
@@ -145,21 +151,51 @@ document.addEventListener('DOMContentLoaded', () => {
     // DATA PROCESSING
     const totalVotes = electionData.reduce((acc, curr) => acc + curr.total, 0);
     const locationsData = {};
+    const bairroData = {};
+
     electionData.forEach(bairro => {
+        if(!bairroData[bairro.bairro]) {
+            bairroData[bairro.bairro] = {
+                nome: bairro.bairro,
+                totalVotos: 0,
+                totalComparecimento: 0,
+                totalAptos: 0,
+                totalBrancosNulos: 0,
+                totalAbstention: 0,
+            };
+        }
+        bairroData[bairro.bairro].totalVotos += bairro.total;
+
         bairro.locais.forEach(local => {
-            const localKey = `${local.nome} (${bairro.bairro})`;
+            const localKey = `${local.nome.replace(/\s+/g, '-')}-${bairro.bairro.replace(/\s+/g, '-')}`;
             if (!locationsData[localKey]) {
                 locationsData[localKey] = { nome: local.nome, bairro: bairro.bairro, secoes: [], totalVotos: 0, totalComparecimento: 0, totalAptos: 0, totalBrancosNulos: 0 };
             }
             local.secoes.forEach(secao => {
-                const sectionData = sectionTotalsData[secao.n] || {aptos: 350, comparecimento: 300, brancosNulos: 20}; // Fallback
-                locationsData[localKey].secoes.push({ n: secao.n, v: secao.v });
+                const sectionData = sectionTotalsData[secao.n] || {aptos: 350, comparecimento: 300, brancosNulos: 20};
+                const secaoCompleta = {
+                    n: secao.n,
+                    v: secao.v,
+                    comparecimento: sectionData.comparecimento,
+                    penetration: (sectionData.comparecimento > 0) ? (secao.v / sectionData.comparecimento) * 100 : 0
+                };
+                locationsData[localKey].secoes.push(secaoCompleta);
                 locationsData[localKey].totalVotos += secao.v;
                 locationsData[localKey].totalComparecimento += sectionData.comparecimento;
                 locationsData[localKey].totalAptos += sectionData.aptos;
                 locationsData[localKey].totalBrancosNulos += sectionData.brancosNulos;
+
+                bairroData[bairro.bairro].totalComparecimento += sectionData.comparecimento;
+                bairroData[bairro.bairro].totalAptos += sectionData.aptos;
+                bairroData[bairro.bairro].totalBrancosNulos += sectionData.brancosNulos;
             });
         });
+    });
+
+    Object.values(bairroData).forEach(b => {
+        b.totalAbstention = b.totalAptos - b.totalComparecimento;
+        b.opportunity = b.totalAbstention + b.totalBrancosNulos;
+        b.penetration = (b.totalComparecimento > 0) ? (b.totalVotos / b.totalComparecimento) * 100 : 0;
     });
 
     Object.values(locationsData).forEach(local => {
@@ -172,9 +208,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortedLocationsByVotes = Object.values(locationsData).sort((a, b) => b.totalVotos - a.totalVotos);
     const sortedLocationsByPenetration = Object.values(locationsData).sort((a, b) => b.penetration - a.penetration);
     const sortedLocationsByAbstention = Object.values(locationsData).sort((a, b) => b.abstentionCount - a.abstentionCount);
-
+    
     // RENDER METRICS & TABLE
     document.getElementById('totalVotes').textContent = totalVotes;
+    document.getElementById('totalLocations').textContent = Object.keys(locationsData).length;
     const strongestLocation = sortedLocationsByVotes[0];
     document.getElementById('strongestLocationName').textContent = strongestLocation.nome;
     document.getElementById('strongestLocationVotes').textContent = `${strongestLocation.totalVotos} votos`;
@@ -185,119 +222,171 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('highestAbstentionLocation').textContent = highestAbstention.nome;
     document.getElementById('highestAbstentionValue').textContent = `${highestAbstention.abstentionCount} abstenções`;
 
-    const locaisTable = document.getElementById('locaisTable');
-    locaisTable.innerHTML = ''; 
-    sortedLocationsByVotes.forEach(local => {
-        const row = `
-            <tr class="hover:bg-gray-700/50">
+    const locaisTableBody = document.getElementById('locaisTable');
+    locaisTableBody.innerHTML = ''; 
+    sortedLocationsByVotes.forEach((local, index) => {
+        const localKey = `${local.nome.replace(/\s+/g, '-')}-${local.bairro.replace(/\s+/g, '-')}`;
+        const mainRow = `
+            <tr class="location-row hover:bg-gray-700/50" data-location-key="${localKey}">
+                <td class="p-3">${index + 1}</td>
                 <td class="p-3 font-semibold sticky left-0 bg-gray-800">${local.nome}</td>
                 <td class="p-3">${local.bairro}</td>
                 <td class="p-3 text-right font-bold text-lg text-cyan-400">${local.totalVotos}</td>
                 <td class="p-3 text-right font-bold ${local.penetration > 1.5 ? 'text-teal-400' : 'text-gray-300'}">${local.penetration.toFixed(2)}%</td>
                 <td class="p-3 text-right text-gray-400">${local.totalAptos}</td>
                 <td class="p-3 text-right ${local.abstentionPerc > 15 ? 'text-amber-400' : 'text-gray-300'}">${local.abstentionPerc.toFixed(1)}% (${local.abstentionCount})</td>
-                <td class="p-3 text-right ${local.brancosNulosPerc > 8 ? 'text-amber-400' : 'text-gray-300'}">${local.brancosNulosPerc.toFixed(1)}%</td>
+                <td class="p-3 text-right ${local.brancosNulosPerc > 8 ? 'text-amber-400' : 'text-gray-300'}">${local.brancosNulosPerc.toFixed(1)}% (${local.totalBrancosNulos})</td>
             </tr>
         `;
-        locaisTable.innerHTML += row;
+        const detailsRow = `
+            <tr class="hidden details-row" data-details-for="${localKey}">
+                <td colspan="8" class="p-0"><div class="details-container bg-gray-700/50 p-4"></div></td>
+            </tr>
+        `;
+        locaisTableBody.innerHTML += mainRow + detailsRow;
     });
 
-    // CHARTING LOGIC
-    const ctx = document.getElementById('interactiveChart').getContext('2d');
-    let chart;
+    locaisTableBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr.location-row');
+        if (!row) return;
 
-    const drawBairrosChart = () => {
-        const sortedBairros = [...electionData].sort((a, b) => b.total - a.total).slice(0, 10);
-        const config = {
-            type: 'bar',
-            data: {
-                labels: sortedBairros.map(b => b.bairro),
-                datasets: [{
-                    label: 'Votos por Bairro',
-                    data: sortedBairros.map(b => b.total),
-                    backgroundColor: 'rgba(34, 211, 238, 0.7)',
-                    borderColor: 'rgba(34, 211, 238, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, x: { ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } } } }
-        };
-        if (chart) chart.destroy();
-        chart = new Chart(ctx, config);
-    };
+        const locationKey = row.dataset.locationKey;
+        const detailsRow = document.querySelector(`tr[data-details-for="${locationKey}"]`);
+        
+        if (detailsRow) {
+            detailsRow.classList.toggle('hidden');
+            const detailsContainer = detailsRow.querySelector('.details-container');
+            if (!detailsContainer.hasChildNodes() && !detailsRow.classList.contains('hidden')) {
+                const locationData = locationsData[locationKey];
+                let detailsHtml = `
+                    <h4 class="text-md font-semibold mb-2 text-white">Detalhes das Seções</h4>
+                    <table class="w-full text-xs">
+                        <thead class="text-gray-400 uppercase">
+                            <tr>
+                                <th class="p-2 text-left">Seção</th>
+                                <th class="p-2 text-right">Seus Votos</th>
+                                <th class="p-2 text-right">Total Votantes</th>
+                                <th class="p-2 text-right">Penetração</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-600">
+                `;
+                locationData.secoes.sort((a,b) => b.v - a.v).forEach(sec => {
+                    detailsHtml += `
+                        <tr class="hover:bg-gray-600/50">
+                            <td class="p-2 text-left">${sec.n}</td>
+                            <td class="p-2 text-right font-bold text-cyan-400">${sec.v}</td>
+                            <td class="p-2 text-right text-gray-300">${sec.comparecimento}</td>
+                            <td class="p-2 text-right font-bold ${sec.penetration > 2 ? 'text-teal-400' : 'text-gray-300'}">${sec.penetration.toFixed(2)}%</td>
+                        </tr>
+                    `;
+                });
+                detailsHtml += `</tbody></table>`;
+                detailsContainer.innerHTML = detailsHtml;
+            }
+        }
+    });
 
-    const drawConcorrenciaChart = () => {
-        const labels = Object.keys(competitorData);
-        const datasets = Object.keys(competitorData.Velha).map((candidate, index) => {
-            const colors = ['#22d3ee', '#f87171', '#fb923c', '#fde047', '#34d399', '#a78bfa'];
-            return { label: candidate, data: labels.map(bairro => competitorData[bairro][candidate]), backgroundColor: colors[index % colors.length] }
-        });
-        const config = {
-            type: 'bar',
-            data: { labels, datasets },
-            options: { plugins: { legend: { position: 'top', labels: { color: '#d1d5db' } } }, responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, y: { stacked: true, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } } } }
-        };
-        if (chart) chart.destroy();
-        chart = new Chart(ctx, config);
-    };
+    // STRATEGIC MAP CHART
+    const drawStrategicMap = () => {
+        const ctx = document.getElementById('strategicMapChart').getContext('2d');
+        const mapData = Object.values(bairroData);
 
-    const drawOportunidadesChart = () => {
-        const data = {
-            datasets: [{
-                label: 'Oportunidade (Local)',
-                data: Object.values(locationsData).map(l => ({
-                    x: l.abstentionCount,
-                    y: l.totalBrancosNulos,
-                    r: Math.max(l.totalVotos / 5, 5), // Raio da bolha representa seus votos
-                    label: l.nome
-                })),
-                backgroundColor: 'rgba(251, 191, 36, 0.6)',
-                borderColor: 'rgba(251, 191, 36, 1)',
-            }]
+        const maxAptos = Math.max(...mapData.map(b => b.totalAptos));
+        const maxOpportunity = Math.max(...mapData.map(b => b.opportunity));
+
+        const getCompetitorInfo = (bairro) => {
+            const data = competitorData[bairro.nome];
+            if (!data) return 'N/A';
+            let mainCompetitor = '';
+            let maxVotes = -1;
+            for (const [key, value] of Object.entries(data)) {
+                if (key !== 'Gabriel Gabe' && value > maxVotes) {
+                    maxVotes = value;
+                    mainCompetitor = key;
+                }
+            }
+            return `${mainCompetitor} (${maxVotes} votos)`;
         };
-        const config = {
+        
+        new Chart(ctx, {
             type: 'bubble',
-            data: data,
+            data: {
+                datasets: mapData.map(b => ({
+                    label: b.nome,
+                    data: [{
+                        x: Math.random() * 100, // Position is random for visualization
+                        y: Math.random() * 100,
+                        r: (b.totalAptos / maxAptos) * 50 + 10, // Radius based on total voters
+                    }],
+                    backgroundColor: `rgba(251, 191, 36, ${Math.max(b.opportunity / maxOpportunity, 0.2)})`, // Color based on opportunity
+                    borderColor: '#fcd34d',
+                    borderWidth: 2,
+                })).concat(
+                    mapData.map(b => ({
+                        label: `Votos ${b.nome}`,
+                        data: [{
+                            x: Math.random() * 100, // Need to match the random position of parent bubble
+                            y: Math.random() * 100,
+                            r: (b.totalVotos / maxAptos) * 50 + 2, // Your votes
+                        }],
+                        backgroundColor: 'rgba(34, 211, 238, 0.9)',
+                        borderColor: '#22d3ee',
+                    }))
+                )
+            },
             options: {
+                responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false },
                     tooltip: {
+                        enabled: true,
                         callbacks: {
                             label: function(context) {
-                                const d = context.raw;
-                                return `${d.label}: ${d.x} abstenções, ${d.y} brancos/nulos. Seus votos: ${Math.round(d.r * 5)}`;
+                                const bairroName = context.dataset.label.replace('Votos ', '');
+                                const data = bairroData[bairroName];
+                                if(!data) return '';
+                                return [
+                                    `Bairro: ${data.nome}`,
+                                    `Seus Votos: ${data.totalVotos} (${data.penetration.toFixed(2)}%)`,
+                                    `Eleitores Aptos: ${data.totalAptos}`,
+                                    `Oportunidade (Ausentes+B/N): ${data.opportunity} votos`,
+                                    `Principal Concorrente: ${getCompetitorInfo(data)}`
+                                ];
                             }
                         }
                     }
                 },
-                responsive: true, maintainAspectRatio: false,
                 scales: {
-                    x: { title: { display: true, text: 'Total de Abstenções', color: '#9ca3af' }, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
-                    y: { title: { display: true, text: 'Total de Votos Brancos/Nulos', color: '#9ca3af' }, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }
+                    x: { display: false, min: -10, max: 110 },
+                    y: { display: false, min: -10, max: 110 }
+                },
+                layout: {
+                    padding: 20
+                },
+                 animation: {
+                    onComplete: (chart) => {
+                        const firstDataset = chart.chart.data.datasets;
+                        const secondDataset = firstDataset.slice(firstDataset.length/2);
+                        firstDataset.slice(0, firstDataset.length/2).forEach((dataset, index) => {
+                            const meta = chart.chart.getDatasetMeta(index);
+                            const meta2 = chart.chart.getDatasetMeta(index + firstDataset.length/2);
+                            if (meta.data.length > 0 && meta2.data.length > 0) {
+                                const firstBubble = meta.data[0];
+                                const secondBubble = meta2.data[0];
+                                secondBubble.x = firstBubble.x;
+                                secondBubble.y = firstBubble.y;
+                            }
+                        });
+                        chart.chart.update();
+                    }
                 }
             }
-        };
-        if (chart) chart.destroy();
-        chart = new Chart(ctx, config);
+        });
     };
-
-    // TAB CONTROLS
-    const tabs = document.getElementById('tabs');
-    tabs.addEventListener('click', (e) => {
-        const button = e.target.closest('button');
-        if (!button) return;
-
-        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
-
-        const chartType = button.dataset.chart;
-        if (chartType === 'bairros') drawBairrosChart();
-        else if (chartType === 'concorrencia') drawConcorrenciaChart();
-        else if (chartType === 'oportunidades') drawOportunidadesChart();
-    });
-
-    // Initial chart draw
-    drawBairrosChart();
+    
+    drawStrategicMap();
 });
 </script>
 </body>
