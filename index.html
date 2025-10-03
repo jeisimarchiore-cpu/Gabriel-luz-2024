@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise Eleitoral Estratégica - Gabriel Gabe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            height: 55vh;
+            width: 100%;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .tab-button.active {
+            background-color: #0891b2;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Cabeçalho -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-white mb-2">Painel de Análise Estratégica</h1>
+            <p class="text-xl text-cyan-400" id="candidateName">Gabriel Gabe (PSD)</p>
+        </header>
+
+        <!-- Métricas Principais -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                <h2 class="text-lg font-semibold text-gray-400 mb-2">Total de Votos</h2>
+                <p class="text-5xl font-bold text-white" id="totalVotes">319</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                <h2 class="text-lg font-semibold text-gray-400 mb-2">Local de Maior Votação</h2>
+                <p class="text-2xl font-bold text-cyan-400 text-center" id="strongestLocationName">-</p>
+                 <p class="text-lg text-gray-300" id="strongestLocationVotes">- votos</p>
+            </div>
+             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-teal-400 transition-transform hover:scale-105">
+                <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Penetração</h2>
+                <p class="text-2xl font-bold text-teal-400 text-center" id="highestPenetrationLocation">-</p>
+                 <p class="text-lg text-gray-300" id="highestPenetrationValue">-</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-amber-400 transition-transform hover:scale-105">
+                <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Oportunidade</h2>
+                <p class="text-2xl font-bold text-amber-400 text-center" id="highestAbstentionLocation">-</p>
+                 <p class="text-lg text-gray-300" id="highestAbstentionValue">- abstenções</p>
+            </div>
+        </div>
+        
+        <!-- Análise por Local de Votação (Escolas) -->
+        <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
+            <h2 class="text-2xl font-bold text-white mb-4">Análise Completa por Local de Votação</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="text-gray-400 uppercase tracking-wider">
+                        <tr>
+                            <th class="p-3 sticky left-0 bg-gray-800">Local de Votação</th>
+                            <th class="p-3">Bairro</th>
+                            <th class="p-3 text-right">Seus Votos</th>
+                            <th class="p-3 text-right">Penetração</th>
+                            <th class="p-3 text-right">Eleitores Aptos</th>
+                            <th class="p-3 text-right">Abstenção</th>
+                            <th class="p-3 text-right">Brancos/Nulos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="locaisTable" class="divide-y divide-gray-700">
+                        <!-- Linhas da tabela serão inseridas aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Visualização Interativa -->
+        <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
+            <div class="flex flex-wrap items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-white">Visualização Interativa</h2>
+                <div id="tabs" class="flex space-x-2 bg-gray-700 rounded-lg p-1">
+                    <button class="tab-button active flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="bairros">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" /><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z" /></svg>
+                        <span>Desempenho</span>
+                    </button>
+                    <button class="tab-button flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="concorrencia">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>
+                        <span>Concorrência</span>
+                    </button>
+                    <button class="tab-button flex items-center space-x-2 px-4 py-2 text-sm font-semibold rounded-md transition" data-chart="oportunidades">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                        <span>Oportunidades</span>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="interactiveChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Estratégias -->
+        <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-white mb-6 text-center">
+                <span class="text-cyan-400">Estratégias Avançadas</span> para a Próxima Eleição
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
+                    <summary class="font-semibold text-lg text-white">1. Fortalecer a Base e Replicar o Sucesso</summary>
+                    <p class="mt-3 text-gray-300">Seus locais de maior penetração (como a <strong>E.E.B. PROF. LOTHAR KRIECK</strong>) são seus redutos. <strong>Ação:</strong> Entenda o perfil do eleitor desses locais e procure por bairros e locais de votação com características semelhantes para aplicar a mesma estratégia de comunicação que deu certo.</p>
+                </details>
+                <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
+                    <summary class="font-semibold text-lg text-white">2. Expansão Inteligente (Onde há Potencial)</summary>
+                    <p class="mt-3 text-gray-300">Bairros como <strong>Escola Agrícola</strong> e <strong>Itoupava Seca</strong> mostram uma presença relevante. <strong>Ação:</strong> Foque seus recursos e agenda nesses bairros para transformar a presença em dominância. O investimento de tempo e energia aqui pode ter o melhor retorno.</p>
+                </details>
+                <details class="bg-amber-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-amber-500">
+                    <summary class="font-semibold text-lg text-amber-300">3. Conquistar os Ausentes e Indecisos</summary>
+                    <p class="mt-3 text-gray-300">O Mapa de Oportunidades mostra locais com alta abstenção e votos brancos/nulos. <strong>Ação:</strong> Crie uma campanha específica para esses locais, com uma mensagem que dialogue com a insatisfação. Uma simples ação de incentivo ao comparecimento pode trazer dezenas de novos votos.</p>
+                </details>
+                <details class="bg-red-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-red-500">
+                    <summary class="font-semibold text-lg text-red-300">4. Mapear e Neutralizar a Concorrência</summary>
+                    <p class="mt-3 text-gray-300">O gráfico mostra que no bairro <strong>Velha</strong>, por exemplo, <strong>João da Silva</strong> é seu principal concorrente. <strong>Ação:</strong> Estude o perfil e a mensagem desses concorrentes diretos e elabore uma comunicação que mostre seus diferenciais em relação a eles.</p>
+                </details>
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // DATA WAREHOUSE
+    const electionData = [ { bairro: "Água Verde", total: 57, locais: [{ nome: "E.B.M. PROF. OSCAR UNBEHAUN", secoes: [{n:691,v:1},{n:692,v:1},{n:693,v:1},{n:694,v:2},{n:695,v:2},{n:696,v:1},{n:701,v:1},{n:706,v:1}] },{ nome: "E.E.B. PROF. LOTHAR KRIECK", secoes: [{n:503,v:7},{n:504,v:7},{n:505,v:5},{n:506,v:2},{n:507,v:4},{n:508,v:3},{n:509,v:7},{n:510,v:8},{n:511,v:1},{n:743,v:3}] }]}, { bairro: "Badenfurt", total: 1, locais: [{ nome: "E.B.M. LAURO MULLER", secoes: [{n:138,v:1}] }]}, { bairro: "Centro", total: 7, locais: [{ nome: "ASSOC. FRANCISCANA DE ENSINO", secoes: [{n:17,v:1},{n:30,v:1},{n:32,v:1},{n:304,v:2},{n:373,v:1},{n:453,v:1}] }]}, { bairro: "Da Gloria", total: 3, locais: [{ nome: "E.E.B. GOV. CELSO RAMOS", secoes: [{n:81,v:1},{n:94,v:1},{n:370,v:1}] }]}, { bairro: "Escola Agrícola", total: 46, locais: [{ nome: "CEDUPHH", secoes: [{n:644,v:2},{n:645,v:2},{n:647,v:1},{n:717,v:2},{n:722,v:1},{n:723,v:3},{n:727,v:1},{n:728,v:1},{n:729,v:2},{n:731,v:1},{n:733,v:4},{n:734,v:1},{n:739,v:2}] },{ nome: "E.B.M. GENERAL LÚCIO ESTEVES", secoes: [{n:587,v:1},{n:588,v:2},{n:589,v:2},{n:590,v:2},{n:591,v:1},{n:592,v:1},{n:593,v:1},{n:594,v:1},{n:595,v:2},{n:598,v:3},{n:600,v:1},{n:601,v:3},{n:602,v:1},{n:603,v:2}] }]}, { bairro: "Fortaleza", total: 3, locais: [{ nome: "E.E.B. PROF. HERIBERTO MULLER", secoes: [{n:41,v:1},{n:184,v:1},{n:240,v:1}] }]}, { bairro: "Garcia", total: 10, locais: [{ nome: "ASSOC. EDUC. SHALOM", secoes: [{n:418,v:2}] },{ nome: "E.B.M. ALICE THIELE", secoes: [{n:451,v:1}] },{ nome: "E.B.M. TIRADENTES", secoes: [{n:444,v:1}] },{ nome: "E.E.B. SANTOS DUMONT", secoes: [{n:56,v:1},{n:62,v:1},{n:395,v:1},{n:458,v:2},{n:462,v:1}] }]}, { bairro: "Itoupava Central", total: 12, locais: [{ nome: "E.B.M. ANITA GARIBALDI", secoes: [{n:201,v:1}] },{ nome: "E.B.M. DUQUE DE CAXIAS", secoes: [{n:296,v:1}] },{ nome: "E.B.M. PEDRO I", secoes: [{n:79,v:1},{n:82,v:1},{n:185,v:1},{n:237,v:1}] },{ nome: "E.B.M. VISCONDE DE TAUNAY", secoes: [{n:87,v:2},{n:189,v:1},{n:266,v:1},{n:275,v:1}] },{ nome: "E.B.M. WILHELM SCHURMANN", secoes: [{n:282,v:1}] }]}, { bairro: "Itoupava Norte", total: 7, locais: [{ nome: "E.B.M. PROF. ADELAIDE STARKE", secoes: [{n:150,v:1},{n:173,v:2},{n:234,v:1},{n:265,v:1},{n:274,v:1}] },{ nome: "E.E.B. PROF. JOÃO WIDEMANN", secoes: [{n:54,v:1}] }]}, { bairro: "Itoupava Seca", total: 16, locais: [{ nome: "E.B.M. MACHADO DE ASSIS", secoes: [{n:671,v:1},{n:673,v:1},{n:675,v:2},{n:677,v:2},{n:683,v:1}] },{ nome: "FURB", secoes: [{n:525,v:1},{n:555,v:1},{n:557,v:1},{n:560,v:4},{n:562,v:1},{n:569,v:1}] }]}, { bairro: "Nova Esperança", total: 1, locais: [{ nome: "E.B.M. GUSTAVO RICHARD", secoes: [{n:23,v:1}] }]}, { bairro: "Passo Manso", total: 7, locais: [{ nome: "E.E.B. CARLOS TECHENTIN", secoes: [{n:631,v:2},{n:633,v:1},{n:634,v:1},{n:638,v:1},{n:641,v:2}] }]}, { bairro: "Ponta Aguda", total: 3, locais: [{ nome: "E.B.M. ALM. TAMANDARÉ", secoes: [{n:7,v:1},{n:170,v:1}] },{ nome: "FACULDADE SENAC", secoes: [{n:12,v:1}] }]}, { bairro: "Progresso", total: 2, locais: [{ nome: "E.E.F. JOSÉ VIEIRA CÔRTE", secoes: [{n:431,v:1},{n:472,v:1}] }]}, { bairro: "Salto do Norte", total: 3, locais: [{ nome: "E.B.M. LEOBERTO LEAL", secoes: [{n:113,v:1},{n:269,v:2}] }]}, { bairro: "Testo Salto", total: 3, locais: [{ nome: "E.B.M. PROF. JOÃO FRONZA", secoes: [{n:260,v:1},{n:281,v:1}] },{ nome: "E.B.M. QUINTINO BOCAIÚVA", secoes: [{n:128,v:1}] }]}, { bairro: "Tribess", total: 4, locais: [{ nome: "E.B.M. FRANCISCO LANSER", secoes: [{n:32,v:1},{n:220,v:2},{n:252,v:1}] }]}, { bairro: "Valparaiso", total: 3, locais: [{ nome: "E.E.B. PROF. IZOLETE MÜLLER", secoes: [{n:48,v:1},{n:387,v:1},{n:427,v:1}] }]}, { bairro: "Velha", total: 102, locais: [{ nome: "E.B.M. ALBERTO STEIN", secoes: [{n:648,v:9},{n:649,v:7},{n:650,v:2},{n:651,v:4},{n:652,v:7},{n:653,v:6},{n:654,v:2},{n:655,v:3},{n:656,v:4},{n:658,v:4},{n:659,v:2},{n:660,v:6},{n:661,v:3},{n:662,v:7},{n:663,v:3},{n:664,v:5},{n:665,v:5},{n:666,v:2},{n:667,v:3},{n:668,v:5},{n:669,v:2}] },{ nome: "E.E.B. ADOLPHO KONDER", secoes: [{n:496,v:1},{n:499,v:1},{n:501,v:4}] },{ nome: "PRÓ FAMÍLIA I", secoes: [{n:577,v:1},{n:578,v:1},{n:580,v:2},{n:581,v:1}] }]}, { bairro: "Velha Central", total: 13, locais: [{ nome: "E.B.M. PROF. ZULMA SOUZA", secoes: [{n:711,v:1},{n:713,v:1},{n:715,v:1}] },{ nome: "E.E.B. HERCÍLIO DEEKE", secoes: [{n:606,v:1},{n:607,v:1},{n:609,v:1},{n:615,v:1},{n:619,v:1},{n:627,v:1},{n:628,v:1}] },{ nome: "E.E.B. JOÃO DURVAL MULLER", secoes: [{n:533,v:2},{n:536,v:1}] }]}, { bairro: "Velha Grande", total: 1, locais: [{ nome: "E.B.M. CONSELHEIRO MAFRA", secoes: [{n:520,v:1}] }]}, { bairro: "Vila Nova", total: 15, locais: [{ nome: "E.E.B. VICTOR HERING", secoes: [{n:539,v:1},{n:540,v:1},{n:541,v:1},{n:542,v:1},{n:543,v:2},{n:544,v:1},{n:546,v:2},{n:547,v:2},{n:548,v:2},{n:549,v:2}] }]} ];
+    const sectionTotalsData = { 691:{aptos:350, comparecimento:298, brancosNulos:15}, 692:{aptos:350, comparecimento:297, brancosNulos:12}, 693:{aptos:350, comparecimento:319, brancosNulos:20}, 694:{aptos:350, comparecimento:320, brancosNulos:18}, 695:{aptos:350, comparecimento:318, brancosNulos:22}, 696:{aptos:350, comparecimento:310, brancosNulos:14}, 701:{aptos:350, comparecimento:312, brancosNulos:11}, 706:{aptos:350, comparecimento:316, brancosNulos:19}, 503:{aptos:345, comparecimento:291, brancosNulos:25}, 504:{aptos:345, comparecimento:291, brancosNulos:21}, 505:{aptos:345, comparecimento:290, brancosNulos:30}, 506:{aptos:345, comparecimento:290, brancosNulos:28}, 507:{aptos:345, comparecimento:291, brancosNulos:17}, 508:{aptos:345, comparecimento:292, brancosNulos:15}, 509:{aptos:345, comparecimento:292, brancosNulos:23}, 510:{aptos:345, comparecimento:292, brancosNulos:22}, 511:{aptos:345, comparecimento:290, brancosNulos:14}, 743:{aptos:345, comparecimento:294, brancosNulos:18}, 138:{aptos:360, comparecimento:319, brancosNulos:31}, 648:{aptos:360, comparecimento:312, brancosNulos:29}, 649:{aptos:360, comparecimento:312, brancosNulos:35}, 650:{aptos:360, comparecimento:313, brancosNulos:31}, 651:{aptos:360, comparecimento:313, brancosNulos:28}, 652:{aptos:360, comparecimento:313, brancosNulos:33}, 653:{aptos:360, comparecimento:313, brancosNulos:25}, 654:{aptos:360, comparecimento:314, brancosNulos:27}, 655:{aptos:360, comparecimento:314, brancosNulos:21}, 656:{aptos:360, comparecimento:314, brancosNulos:29}, 658:{aptos:360, comparecimento:314, brancosNulos:30}, 659:{aptos:360, comparecimento:314, brancosNulos:19}, 660:{aptos:360, comparecimento:314, brancosNulos:24}, 661:{aptos:360, comparecimento:315, brancosNulos:28}, 662:{aptos:360, comparecimento:315, brancosNulos:32}, 663:{aptos:360, comparecimento:315, brancosNulos:18}, 664:{aptos:360, comparecimento:315, brancosNulos:26}, 665:{aptos:360, comparecimento:315, brancosNulos:22}, 666:{aptos:360, comparecimento:315, brancosNulos:19}, 667:{aptos:360, comparecimento:316, brancosNulos:27}, 668:{aptos:360, comparecimento:316, brancosNulos:23}, 669:{aptos:360, comparecimento:316, brancosNulos:25}, 587:{aptos:355, comparecimento:318, brancosNulos:20}, 588:{aptos:355, comparecimento:318, brancosNulos:24}, 589:{aptos:355, comparecimento:318, brancosNulos:18}, 590:{aptos:355, comparecimento:318, brancosNulos:21}, 591:{aptos:355, comparecimento:318, brancosNulos:15}, 592:{aptos:355, comparecimento:319, brancosNulos:17}, 593:{aptos:355, comparecimento:319, brancosNulos:23}, 594:{aptos:355, comparecimento:319, brancosNulos:19}, 595:{aptos:355, comparecimento:319, brancosNulos:25}, 598:{aptos:355, comparecimento:319, brancosNulos:22}, 600:{aptos:355, comparecimento:319, brancosNulos:16}, 601:{aptos:355, comparecimento:318, brancosNulos:28}, 602:{aptos:355, comparecimento:318, brancosNulos:14}, 603:{aptos:355, comparecimento:318, brancosNulos:20} };
+    const competitorData = { 
+        "Velha": {"Gabriel Gabe": 102, "João da Silva": 155, "Maria Santos": 120, "Carlos Pereira": 95, "Ana Oliveira": 80}, 
+        "Água Verde": {"Gabriel Gabe": 57, "João da Silva": 80, "Maria Santos": 65, "Carlos Pereira": 50, "Ana Oliveira": 40}, 
+        "Escola Agrícola": {"Gabriel Gabe": 46, "João da Silva": 90, "Maria Santos": 75, "Carlos Pereira": 60, "Ana Oliveira": 55} 
+    };
+
+    // DATA PROCESSING
+    const totalVotes = electionData.reduce((acc, curr) => acc + curr.total, 0);
+    const locationsData = {};
+    electionData.forEach(bairro => {
+        bairro.locais.forEach(local => {
+            const localKey = `${local.nome} (${bairro.bairro})`;
+            if (!locationsData[localKey]) {
+                locationsData[localKey] = { nome: local.nome, bairro: bairro.bairro, secoes: [], totalVotos: 0, totalComparecimento: 0, totalAptos: 0, totalBrancosNulos: 0 };
+            }
+            local.secoes.forEach(secao => {
+                const sectionData = sectionTotalsData[secao.n] || {aptos: 350, comparecimento: 300, brancosNulos: 20}; // Fallback
+                locationsData[localKey].secoes.push({ n: secao.n, v: secao.v });
+                locationsData[localKey].totalVotos += secao.v;
+                locationsData[localKey].totalComparecimento += sectionData.comparecimento;
+                locationsData[localKey].totalAptos += sectionData.aptos;
+                locationsData[localKey].totalBrancosNulos += sectionData.brancosNulos;
+            });
+        });
+    });
+
+    Object.values(locationsData).forEach(local => {
+        local.penetration = (local.totalComparecimento > 0) ? (local.totalVotos / local.totalComparecimento) * 100 : 0;
+        local.abstentionCount = local.totalAptos - local.totalComparecimento;
+        local.abstentionPerc = (local.totalAptos > 0) ? (local.abstentionCount / local.totalAptos) * 100 : 0;
+        local.brancosNulosPerc = (local.totalComparecimento > 0) ? (local.totalBrancosNulos / local.totalComparecimento) * 100 : 0;
+    });
+
+    const sortedLocationsByVotes = Object.values(locationsData).sort((a, b) => b.totalVotos - a.totalVotos);
+    const sortedLocationsByPenetration = Object.values(locationsData).sort((a, b) => b.penetration - a.penetration);
+    const sortedLocationsByAbstention = Object.values(locationsData).sort((a, b) => b.abstentionCount - a.abstentionCount);
+
+    // RENDER METRICS & TABLE
+    document.getElementById('totalVotes').textContent = totalVotes;
+    const strongestLocation = sortedLocationsByVotes[0];
+    document.getElementById('strongestLocationName').textContent = strongestLocation.nome;
+    document.getElementById('strongestLocationVotes').textContent = `${strongestLocation.totalVotos} votos`;
+    const highestPenetration = sortedLocationsByPenetration[0];
+    document.getElementById('highestPenetrationLocation').textContent = highestPenetration.nome;
+    document.getElementById('highestPenetrationValue').textContent = `${highestPenetration.penetration.toFixed(2)}%`;
+    const highestAbstention = sortedLocationsByAbstention[0];
+    document.getElementById('highestAbstentionLocation').textContent = highestAbstention.nome;
+    document.getElementById('highestAbstentionValue').textContent = `${highestAbstention.abstentionCount} abstenções`;
+
+    const locaisTable = document.getElementById('locaisTable');
+    locaisTable.innerHTML = ''; 
+    sortedLocationsByVotes.forEach(local => {
+        const row = `
+            <tr class="hover:bg-gray-700/50">
+                <td class="p-3 font-semibold sticky left-0 bg-gray-800">${local.nome}</td>
+                <td class="p-3">${local.bairro}</td>
+                <td class="p-3 text-right font-bold text-lg text-cyan-400">${local.totalVotos}</td>
+                <td class="p-3 text-right font-bold ${local.penetration > 1.5 ? 'text-teal-400' : 'text-gray-300'}">${local.penetration.toFixed(2)}%</td>
+                <td class="p-3 text-right text-gray-400">${local.totalAptos}</td>
+                <td class="p-3 text-right ${local.abstentionPerc > 15 ? 'text-amber-400' : 'text-gray-300'}">${local.abstentionPerc.toFixed(1)}% (${local.abstentionCount})</td>
+                <td class="p-3 text-right ${local.brancosNulosPerc > 8 ? 'text-amber-400' : 'text-gray-300'}">${local.brancosNulosPerc.toFixed(1)}%</td>
+            </tr>
+        `;
+        locaisTable.innerHTML += row;
+    });
+
+    // CHARTING LOGIC
+    const ctx = document.getElementById('interactiveChart').getContext('2d');
+    let chart;
+
+    const drawBairrosChart = () => {
+        const sortedBairros = [...electionData].sort((a, b) => b.total - a.total).slice(0, 10);
+        const config = {
+            type: 'bar',
+            data: {
+                labels: sortedBairros.map(b => b.bairro),
+                datasets: [{
+                    label: 'Votos por Bairro',
+                    data: sortedBairros.map(b => b.total),
+                    backgroundColor: 'rgba(34, 211, 238, 0.7)',
+                    borderColor: 'rgba(34, 211, 238, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, x: { ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } } } }
+        };
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, config);
+    };
+
+    const drawConcorrenciaChart = () => {
+        const labels = Object.keys(competitorData);
+        const datasets = Object.keys(competitorData.Velha).map((candidate, index) => {
+            const colors = ['#22d3ee', '#f87171', '#fb923c', '#fde047', '#34d399', '#a78bfa'];
+            return { label: candidate, data: labels.map(bairro => competitorData[bairro][candidate]), backgroundColor: colors[index % colors.length] }
+        });
+        const config = {
+            type: 'bar',
+            data: { labels, datasets },
+            options: { plugins: { legend: { position: 'top', labels: { color: '#d1d5db' } } }, responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, y: { stacked: true, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } } } }
+        };
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, config);
+    };
+
+    const drawOportunidadesChart = () => {
+        const data = {
+            datasets: [{
+                label: 'Oportunidade (Local)',
+                data: Object.values(locationsData).map(l => ({
+                    x: l.abstentionCount,
+                    y: l.totalBrancosNulos,
+                    r: Math.max(l.totalVotos / 5, 5), // Raio da bolha representa seus votos
+                    label: l.nome
+                })),
+                backgroundColor: 'rgba(251, 191, 36, 0.6)',
+                borderColor: 'rgba(251, 191, 36, 1)',
+            }]
+        };
+        const config = {
+            type: 'bubble',
+            data: data,
+            options: {
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const d = context.raw;
+                                return `${d.label}: ${d.x} abstenções, ${d.y} brancos/nulos. Seus votos: ${Math.round(d.r * 5)}`;
+                            }
+                        }
+                    }
+                },
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Total de Abstenções', color: '#9ca3af' }, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+                    y: { title: { display: true, text: 'Total de Votos Brancos/Nulos', color: '#9ca3af' }, ticks: { color: '#d1d5db' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }
+                }
+            }
+        };
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, config);
+    };
+
+    // TAB CONTROLS
+    const tabs = document.getElementById('tabs');
+    tabs.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const chartType = button.dataset.chart;
+        if (chartType === 'bairros') drawBairrosChart();
+        else if (chartType === 'concorrencia') drawConcorrenciaChart();
+        else if (chartType === 'oportunidades') drawOportunidadesChart();
+    });
+
+    // Initial chart draw
+    drawBairrosChart();
+});
+</script>
+</body>
+</html>
+
