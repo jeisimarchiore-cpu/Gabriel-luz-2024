@@ -6,7 +6,7 @@
     <title>Análise Eleitoral Estratégica - Gabriel Gabe</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -24,6 +24,64 @@
         .location-row {
             cursor: pointer;
         }
+        .main-tab.active {
+            border-bottom: 2px solid #06b6d4;
+            color: #06b6d4;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 18px;
+            height: 100%;
+            width: 4px;
+            background: #1e293b; /* slate-800 */
+            border-radius: 2px;
+        }
+        .timeline-item .dot {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #06b6d4; /* cyan-500 */
+            border: 4px solid #1e293b; /* slate-800 */
+        }
+        .gauge-container {
+            width: 250px;
+            height: 125px;
+            position: relative;
+            overflow: hidden;
+        }
+        .gauge-background, .gauge-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 200%;
+            border-radius: 50%;
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        }
+        .gauge-background {
+            background-color: #334155; /* slate-700 */
+        }
+        .gauge-fill {
+            background-color: #22d3ee; /* cyan-400 */
+            transform: rotate(0deg);
+            transition: transform 0.7s ease-in-out;
+        }
+        .gauge-cover {
+            position: absolute;
+            top: 25%;
+            left: 12.5%;
+            width: 75%;
+            height: 150%;
+            background-color: #0f172a; /* slate-900 */
+            border-radius: 50%;
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        }
     </style>
 </head>
 <body class="bg-gray-900 text-gray-200 p-4 sm:p-6 lg:p-8">
@@ -34,170 +92,276 @@
             <p class="text-xl text-cyan-400" id="candidateName">Gabriel Gabe (PSD)</p>
         </header>
 
-        <!-- Métricas Principais -->
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
-            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
-                <h2 class="text-lg font-semibold text-gray-400 mb-2">Total de Votos</h2>
-                <p class="text-5xl font-bold text-white" id="totalVotes">-</p>
-            </div>
-             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
-                <h2 class="text-lg font-semibold text-gray-400 mb-2">Locais Alcançados</h2>
-                <p class="text-5xl font-bold text-white" id="totalLocations">-</p>
-            </div>
-            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
-                <h2 class="text-lg font-semibold text-gray-400 mb-2">Local de Maior Votação</h2>
-                <p class="text-2xl font-bold text-cyan-400 text-center" id="strongestLocationName">-</p>
-                 <p class="text-lg text-gray-300" id="strongestLocationVotes">- votos</p>
-            </div>
-             <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-teal-400 transition-transform hover:scale-105">
-                <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Penetração</h2>
-                <p class="text-2xl font-bold text-teal-400 text-center" id="highestPenetrationLocation">-</p>
-                 <p class="text-lg text-gray-300" id="highestPenetrationValue">-</p>
-            </div>
-            <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-amber-400 transition-transform hover:scale-105">
-                <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Oportunidade</h2>
-                <p class="text-2xl font-bold text-amber-400 text-center" id="highestAbstentionLocation">-</p>
-                 <p class="text-lg text-gray-300" id="highestAbstentionValue">- abstenções</p>
-            </div>
+        <!-- Abas de Navegação Principal -->
+        <div class="mb-8 border-b border-gray-700 flex justify-center">
+            <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                <button id="tab-2024" class="main-tab active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg">
+                    Análise 2024
+                </button>
+                <button id="tab-2028" class="main-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg text-gray-400 hover:text-cyan-400">
+                    Central de Comando 2028
+                </button>
+            </nav>
         </div>
-        
-        <!-- Análise por Local de Votação (Escolas) -->
-        <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
-            <h2 class="text-2xl font-bold text-white mb-4">Análise Completa por Local de Votação</h2>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="text-gray-400 uppercase tracking-wider">
-                        <tr>
-                            <th class="p-3">#</th>
-                            <th class="p-3 sticky left-0 bg-gray-800">Local de Votação</th>
-                            <th class="p-3">Bairro</th>
-                            <th class="p-3 text-right">Seus Votos</th>
-                            <th class="p-3 text-right">Penetração</th>
-                            <th class="p-3 text-right">Eleitores Aptos</th>
-                            <th class="p-3 text-right">Abstenção</th>
-                            <th class="p-3 text-right">Brancos/Nulos</th>
-                        </tr>
-                    </thead>
-                    <tbody id="locaisTable" class="divide-y divide-gray-700">
-                        <!-- Linhas da tabela serão inseridas aqui via JS -->
-                    </tbody>
-                </table>
+
+        <!-- Conteúdo da Aba 2024 -->
+        <div id="content-2024" class="space-y-8">
+            <!-- Métricas Principais -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                    <h2 class="text-lg font-semibold text-gray-400 mb-2">Total de Votos</h2>
+                    <p class="text-5xl font-bold text-white" id="totalVotes">-</p>
+                </div>
+                 <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                    <h2 class="text-lg font-semibold text-gray-400 mb-2">Locais Alcançados</h2>
+                    <p class="text-5xl font-bold text-white" id="totalLocations">-</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center transition-transform hover:scale-105">
+                    <h2 class="text-lg font-semibold text-gray-400 mb-2">Local de Maior Votação</h2>
+                    <p class="text-2xl font-bold text-cyan-400 text-center" id="strongestLocationName">-</p>
+                     <p class="text-lg text-gray-300" id="strongestLocationVotes">- votos</p>
+                </div>
+                 <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-teal-400 transition-transform hover:scale-105">
+                    <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Penetração</h2>
+                    <p class="text-2xl font-bold text-teal-400 text-center" id="highestPenetrationLocation">-</p>
+                     <p class="text-lg text-gray-300" id="highestPenetrationValue">-</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-xl shadow-lg flex flex-col items-center justify-center ring-2 ring-amber-400 transition-transform hover:scale-105">
+                    <h2 class="text-lg font-semibold text-gray-400 mb-2">Maior Oportunidade</h2>
+                    <p class="text-2xl font-bold text-amber-400 text-center" id="highestAbstentionLocation">-</p>
+                     <p class="text-lg text-gray-300" id="highestAbstentionValue">- abstenções</p>
+                </div>
+            </div>
+            
+            <!-- Análise por Local de Votação (Escolas) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-white mb-4">Análise Completa por Local de Votação</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-400 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3">#</th>
+                                <th class="p-3 sticky left-0 bg-gray-800">Local de Votação</th>
+                                <th class="p-3">Bairro</th>
+                                <th class="p-3 text-right">Seus Votos</th>
+                                <th class="p-3 text-right">Penetração</th>
+                                <th class="p-3 text-right">Eleitores Aptos</th>
+                                <th class="p-3 text-right">Abstenção</th>
+                                <th class="p-3 text-right">Brancos/Nulos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="locaisTable" class="divide-y divide-gray-700">
+                            <!-- Linhas da tabela serão inseridas aqui via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mapa Estratégico de Batalha -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-white">Mapa Estratégico de Batalha</h2>
+                    <p class="text-gray-400 mt-2">Visualize os territórios, sua influência e as áreas com maior potencial de votos.</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="strategicMapChart"></canvas>
+                </div>
+                 <div class="flex justify-center flex-wrap gap-4 mt-4 text-xs text-gray-400">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-gray-600"></span>
+                        <span>Tamanho do Bairro = Total de Eleitores</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-cyan-500"></span>
+                        <span>Seu Círculo de Influência = Seus Votos</span>
+                    </div>
+                     <div class="flex items-center gap-2">
+                        <span class="font-bold text-amber-400">Cor do Bairro</span>
+                        <span>= Potencial de Votos (Abstenções + B/N)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estratégias 2024 -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-white mb-6 text-center">
+                    <span class="text-cyan-400">Estratégias Avançadas</span> (Base 2024)
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
+                        <summary class="font-semibold text-lg text-white">1. Fortalecer a Base e Replicar o Sucesso</summary>
+                        <p class="mt-3 text-gray-300">Seus locais de maior penetração (como a <strong>E.E.B. PROF. LOTHAR KRIECK</strong>) são seus redutos. <strong>Ação:</strong> Entenda o perfil do eleitor desses locais e procure por bairros e locais de votação com características semelhantes para aplicar a mesma estratégia de comunicação que deu certo.</p>
+                    </details>
+                    <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
+                        <summary class="font-semibold text-lg text-white">2. Expansão Inteligente (Onde há Potencial)</summary>
+                        <p class="mt-3 text-gray-300">Bairros como <strong>Escola Agrícola</strong> e <strong>Itoupava Seca</strong> mostram uma presença relevante. <strong>Ação:</strong> Foque seus recursos e agenda nesses bairros para transformar a presença em dominância. O investimento de tempo e energia aqui pode ter o melhor retorno.</p>
+                    </details>
+                    <details class="bg-amber-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-amber-500">
+                        <summary class="font-semibold text-lg text-amber-300">3. Conquistar os Ausentes e Indecisos</summary>
+                        <p class="mt-3 text-gray-300">O Mapa de Batalha destaca em âmbar os bairros com mais votos a serem conquistados. <strong>Ação:</strong> Crie uma campanha específica para esses locais, com uma mensagem que dialogue com a insatisfação. Uma simples ação de incentivo ao comparecimento pode trazer dezenas de novos votos.</p>
+                    </details>
+                    <details class="bg-red-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-red-500">
+                        <summary class="font-semibold text-lg text-red-300">4. Mapear e Neutralizar a Concorrência</summary>
+                        <p class="mt-3 text-gray-300">No Mapa, passe o mouse sobre bairros chave como a <strong>Velha</strong> para ver que <strong>João da Silva</strong> é seu principal concorrente ali. <strong>Ação:</strong> Estude o perfil e a mensagem desses concorrentes diretos e elabore uma comunicação que mostre seus diferenciais.</p>
+                    </details>
+                </div>
             </div>
         </div>
 
-        <!-- Mapa Estratégico de Batalha -->
-        <div class="bg-gray-800 p-6 rounded-xl shadow-lg mb-8">
-            <div class="text-center mb-6">
-                <h2 class="text-3xl font-bold text-white">Mapa Estratégico de Batalha</h2>
-                <p class="text-gray-400 mt-2">Visualize os territórios, sua influência e as áreas com maior potencial de votos.</p>
-            </div>
-            <div class="chart-container">
-                <canvas id="strategicMapChart"></canvas>
-            </div>
-             <div class="flex justify-center flex-wrap gap-4 mt-4 text-xs text-gray-400">
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-gray-600"></span>
-                    <span>Tamanho do Bairro = Total de Eleitores</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-cyan-500"></span>
-                    <span>Seu Círculo de Influência = Seus Votos</span>
-                </div>
-                 <div class="flex items-center gap-2">
-                    <span class="font-bold text-amber-400">Cor do Bairro</span>
-                    <span>= Potencial de Votos (Abstenções + B/N)</span>
-                </div>
-            </div>
-        </div>
+        <!-- Conteúdo da Aba 2028 -->
+        <div id="content-2028" class="hidden space-y-8">
+            <div class="bg-gray-800 p-8 rounded-xl shadow-2xl space-y-16">
+                
+                <!-- 1. Meta Realista -->
+                 <section id="meta">
+                     <div class="text-center mb-12">
+                         <h2 class="text-4xl font-bold text-white">Sua Meta para 2028</h2>
+                         <p class="mt-2 text-lg text-slate-400">Um objetivo claro, baseado nas regras do TSE para Blumenau (15 cadeiras).</p>
+                     </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-6">
+                            <div class="bg-slate-700 p-6 rounded-lg shadow-lg">
+                                <h3 class="font-bold text-white">Ponto de Partida (2024)</h3>
+                                <p class="text-3xl font-bold text-cyan-400">319 votos</p>
+                            </div>
+                            <div class="bg-slate-700 p-6 rounded-lg shadow-lg ring-2 ring-amber-400">
+                                <h3 class="font-bold text-amber-300">Cláusula de Desempenho (10% do QE)</h3>
+                                <p class="text-3xl font-bold text-amber-300">~729 votos</p>
+                                <p class="text-sm text-slate-400">Sua meta mínima individual para ser eleito.</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-8 rounded-xl shadow-2xl text-center">
+                            <h3 class="text-2xl font-bold text-white mb-4">Sua Meta Pessoal de Votos</h3>
+                            <input type="number" id="goalInput" value="3000" class="bg-slate-700 text-white text-center text-5xl font-bold w-full rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                            <div class="relative flex justify-center mt-6">
+                                <div class="gauge-container">
+                                    <div class="gauge-background"></div>
+                                    <div class="gauge-fill" id="gaugeFill"></div>
+                                    <div class="bg-slate-900 gauge-cover"></div>
+                                </div>
+                                <div class="absolute bottom-0 text-center">
+                                     <p class="text-4xl font-bold text-white" id="gapToGoalText">2681</p>
+                                    <p class="text-slate-400">votos a conquistar</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. Roadmap Interativo -->
+                <section id="roadmap">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-white">Roadmap Interativo para a Vitória</h2>
+                        <p class="mt-2 text-lg text-slate-400">Marque as tarefas concluídas e acompanhe seu progresso.</p>
+                        <div class="w-full bg-slate-700 rounded-full h-4 mt-4">
+                            <div id="roadmapProgress" class="bg-green-500 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm mt-2"><span id="roadmapProgressText">0%</span> do plano concluído.</p>
+                    </div>
+                    <div class="relative timeline" id="roadmap-container">
+                        <!-- Itens do Roadmap serão inseridos aqui -->
+                    </div>
+                </section>
+                
+                <!-- 3. Bússola de Pautas -->
+                <section id="pautas">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-white">Bússola de Pautas</h2>
+                        <p class="mt-2 text-lg text-slate-400">Defina suas bandeiras e conecte-as aos bairros certos.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <div class="bg-slate-900 p-6 rounded-lg">
+                                <h3 class="text-xl font-bold mb-4">Cadastrar Nova Pauta</h3>
+                                <div class="space-y-4">
+                                    <input type="text" id="pautaInput" placeholder="Ex: Transporte Público Eficiente" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                    <select id="pautaBairroSelect" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+                                    <button id="addPautaBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar Pauta</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-6 rounded-lg">
+                             <h3 class="text-xl font-bold mb-4">Pautas Definidas</h3>
+                             <div id="pautasList" class="space-y-3 max-h-64 overflow-y-auto">
+                                <!-- Pautas serão listadas aqui -->
+                                <p class="text-slate-400">Nenhuma pauta cadastrada.</p>
+                             </div>
+                        </div>
+                    </div>
+                </section>
 
+                <!-- 4. CRM de Lideranças -->
+                <section id="crm">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-white">Conexões Estratégicas (CRM)</h2>
+                        <p class="mt-2 text-lg text-slate-400">Mapeie e gerencie seus contatos e lideranças em cada bairro.</p>
+                    </div>
+                     <div class="bg-slate-900 p-6 rounded-lg">
+                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                             <input type="text" id="crmName" placeholder="Nome do Contato" class="md:col-span-2 w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                             <select id="crmBairro" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
+                             <select id="crmStatus" class="w-full bg-slate-700 rounded p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                <option>A Contactar</option>
+                                <option>Neutro</option>
+                                <option>Apoiador</option>
+                                <option>Liderança</option>
+                             </select>
+                         </div>
+                         <button id="addContactBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition">Adicionar Contato</button>
+                     </div>
+                     <div class="mt-6 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                             <thead class="text-gray-400 uppercase">
+                                <tr><th class="p-3">Nome</th><th class="p-3">Bairro</th><th class="p-3">Status</th><th class="p-3">Ações</th></tr>
+                             </thead>
+                             <tbody id="crmTableBody" class="divide-y divide-gray-700">
+                                <!-- Contatos serão listados aqui -->
+                                <tr><td colspan="4" class="p-4 text-center text-slate-400">Nenhum contato cadastrado.</td></tr>
+                             </tbody>
+                        </table>
+                     </div>
+                </section>
 
-        <!-- Estratégias -->
-        <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
-            <h2 class="text-3xl font-bold text-white mb-6 text-center">
-                <span class="text-cyan-400">Estratégias Avançadas</span> para a Próxima Eleição
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
-                    <summary class="font-semibold text-lg text-white">1. Fortalecer a Base e Replicar o Sucesso</summary>
-                    <p class="mt-3 text-gray-300">Seus locais de maior penetração (como a <strong>E.E.B. PROF. LOTHAR KRIECK</strong>) são seus redutos. <strong>Ação:</strong> Entenda o perfil do eleitor desses locais e procure por bairros e locais de votação com características semelhantes para aplicar a mesma estratégia de comunicação que deu certo.</p>
-                </details>
-                <details class="bg-gray-700 p-4 rounded-lg cursor-pointer">
-                    <summary class="font-semibold text-lg text-white">2. Expansão Inteligente (Onde há Potencial)</summary>
-                    <p class="mt-3 text-gray-300">Bairros como <strong>Escola Agrícola</strong> e <strong>Itoupava Seca</strong> mostram uma presença relevante. <strong>Ação:</strong> Foque seus recursos e agenda nesses bairros para transformar a presença em dominância. O investimento de tempo e energia aqui pode ter o melhor retorno.</p>
-                </details>
-                <details class="bg-amber-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-amber-500">
-                    <summary class="font-semibold text-lg text-amber-300">3. Conquistar os Ausentes e Indecisos</summary>
-                    <p class="mt-3 text-gray-300">O Mapa de Batalha destaca em âmbar os bairros com mais votos a serem conquistados. <strong>Ação:</strong> Crie uma campanha específica para esses locais, com uma mensagem que dialogue com a insatisfação. Uma simples ação de incentivo ao comparecimento pode trazer dezenas de novos votos.</p>
-                </details>
-                <details class="bg-red-900/50 p-4 rounded-lg cursor-pointer ring-1 ring-red-500">
-                    <summary class="font-semibold text-lg text-red-300">4. Mapear e Neutralizar a Concorrência</summary>
-                    <p class="mt-3 text-gray-300">No Mapa, passe o mouse sobre bairros chave como a <strong>Velha</strong> para ver que <strong>João da Silva</strong> é seu principal concorrente ali. <strong>Ação:</strong> Estude o perfil e a mensagem desses concorrentes diretos e elabore uma comunicação que mostre seus diferenciais.</p>
-                </details>
             </div>
         </div>
     </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // DATA WAREHOUSE
+    // --- DATA WAREHOUSE ---
     const electionData = [ { bairro: "Água Verde", total: 57, locais: [{ nome: "E.B.M. PROF. OSCAR UNBEHAUN", secoes: [{n:691,v:1},{n:692,v:1},{n:693,v:1},{n:694,v:2},{n:695,v:2},{n:696,v:1},{n:701,v:1},{n:706,v:1}] },{ nome: "E.E.B. PROF. LOTHAR KRIECK", secoes: [{n:503,v:7},{n:504,v:7},{n:505,v:5},{n:506,v:2},{n:507,v:4},{n:508,v:3},{n:509,v:7},{n:510,v:8},{n:511,v:1},{n:743,v:3}] }]}, { bairro: "Badenfurt", total: 1, locais: [{ nome: "E.B.M. LAURO MULLER", secoes: [{n:138,v:1}] }]}, { bairro: "Centro", total: 7, locais: [{ nome: "ASSOC. FRANCISCANA DE ENSINO", secoes: [{n:17,v:1},{n:30,v:1},{n:32,v:1},{n:304,v:2},{n:373,v:1},{n:453,v:1}] }]}, { bairro: "Da Gloria", total: 3, locais: [{ nome: "E.E.B. GOV. CELSO RAMOS", secoes: [{n:81,v:1},{n:94,v:1},{n:370,v:1}] }]}, { bairro: "Escola Agrícola", total: 46, locais: [{ nome: "CEDUPHH", secoes: [{n:644,v:2},{n:645,v:2},{n:647,v:1},{n:717,v:2},{n:722,v:1},{n:723,v:3},{n:727,v:1},{n:728,v:1},{n:729,v:2},{n:731,v:1},{n:733,v:4},{n:734,v:1},{n:739,v:2}] },{ nome: "E.B.M. GENERAL LÚCIO ESTEVES", secoes: [{n:587,v:1},{n:588,v:2},{n:589,v:2},{n:590,v:2},{n:591,v:1},{n:592,v:1},{n:593,v:1},{n:594,v:1},{n:595,v:2},{n:598,v:3},{n:600,v:1},{n:601,v:3},{n:602,v:1},{n:603,v:2}] }]}, { bairro: "Fortaleza", total: 3, locais: [{ nome: "E.E.B. PROF. HERIBERTO MULLER", secoes: [{n:41,v:1},{n:184,v:1},{n:240,v:1}] }]}, { bairro: "Garcia", total: 10, locais: [{ nome: "ASSOC. EDUC. SHALOM", secoes: [{n:418,v:2}] },{ nome: "E.B.M. ALICE THIELE", secoes: [{n:451,v:1}] },{ nome: "E.B.M. TIRADENTES", secoes: [{n:444,v:1}] },{ nome: "E.E.B. SANTOS DUMONT", secoes: [{n:56,v:1},{n:62,v:1},{n:395,v:1},{n:458,v:2},{n:462,v:1}] }]}, { bairro: "Itoupava Central", total: 12, locais: [{ nome: "E.B.M. ANITA GARIBALDI", secoes: [{n:201,v:1}] },{ nome: "E.B.M. DUQUE DE CAXIAS", secoes: [{n:296,v:1}] },{ nome: "E.B.M. PEDRO I", secoes: [{n:79,v:1},{n:82,v:1},{n:185,v:1},{n:237,v:1}] },{ nome: "E.B.M. VISCONDE DE TAUNAY", secoes: [{n:87,v:2},{n:189,v:1},{n:266,v:1},{n:275,v:1}] },{ nome: "E.B.M. WILHELM SCHURMANN", secoes: [{n:282,v:1}] }]}, { bairro: "Itoupava Norte", total: 7, locais: [{ nome: "E.B.M. PROF. ADELAIDE STARKE", secoes: [{n:150,v:1},{n:173,v:2},{n:234,v:1},{n:265,v:1},{n:274,v:1}] },{ nome: "E.E.B. PROF. JOÃO WIDEMANN", secoes: [{n:54,v:1}] }]}, { bairro: "Itoupava Seca", total: 16, locais: [{ nome: "E.B.M. MACHADO DE ASSIS", secoes: [{n:671,v:1},{n:673,v:1},{n:675,v:2},{n:677,v:2},{n:683,v:1}] },{ nome: "FURB", secoes: [{n:525,v:1},{n:555,v:1},{n:557,v:1},{n:560,v:4},{n:562,v:1},{n:569,v:1}] }]}, { bairro: "Nova Esperança", total: 1, locais: [{ nome: "E.B.M. GUSTAVO RICHARD", secoes: [{n:23,v:1}] }]}, { bairro: "Passo Manso", total: 7, locais: [{ nome: "E.E.B. CARLOS TECHENTIN", secoes: [{n:631,v:2},{n:633,v:1},{n:634,v:1},{n:638,v:1},{n:641,v:2}] }]}, { bairro: "Ponta Aguda", total: 3, locais: [{ nome: "E.B.M. ALM. TAMANDARÉ", secoes: [{n:7,v:1},{n:170,v:1}] },{ nome: "FACULDADE SENAC", secoes: [{n:12,v:1}] }]}, { bairro: "Progresso", total: 2, locais: [{ nome: "E.E.F. JOSÉ VIEIRA CÔRTE", secoes: [{n:431,v:1},{n:472,v:1}] }]}, { bairro: "Salto do Norte", total: 3, locais: [{ nome: "E.B.M. LEOBERTO LEAL", secoes: [{n:113,v:1},{n:269,v:2}] }]}, { bairro: "Testo Salto", total: 3, locais: [{ nome: "E.B.M. PROF. JOÃO FRONZA", secoes: [{n:260,v:1},{n:281,v:1}] },{ nome: "E.B.M. QUINTINO BOCAIÚVA", secoes: [{n:128,v:1}] }]}, { bairro: "Tribess", total: 4, locais: [{ nome: "E.B.M. FRANCISCO LANSER", secoes: [{n:32,v:1},{n:220,v:2},{n:252,v:1}] }]}, { bairro: "Valparaiso", total: 3, locais: [{ nome: "E.E.B. PROF. IZOLETE MÜLLER", secoes: [{n:48,v:1},{n:387,v:1},{n:427,v:1}] }]}, { bairro: "Velha", total: 102, locais: [{ nome: "E.B.M. ALBERTO STEIN", secoes: [{n:648,v:9},{n:649,v:7},{n:650,v:2},{n:651,v:4},{n:652,v:7},{n:653,v:6},{n:654,v:2},{n:655,v:3},{n:656,v:4},{n:658,v:4},{n:659,v:2},{n:660,v:6},{n:661,v:3},{n:662,v:7},{n:663,v:3},{n:664,v:5},{n:665,v:5},{n:666,v:2},{n:667,v:3},{n:668,v:5},{n:669,v:2}] },{ nome: "E.E.B. ADOLPHO KONDER", secoes: [{n:496,v:1},{n:499,v:1},{n:501,v:4}] },{ nome: "PRÓ FAMÍLIA I", secoes: [{n:577,v:1},{n:578,v:1},{n:580,v:2},{n:581,v:1}] }]}, { bairro: "Velha Central", total: 13, locais: [{ nome: "E.B.M. PROF. ZULMA SOUZA", secoes: [{n:711,v:1},{n:713,v:1},{n:715,v:1}] },{ nome: "E.E.B. HERCÍLIO DEEKE", secoes: [{n:606,v:1},{n:607,v:1},{n:609,v:1},{n:615,v:1},{n:619,v:1},{n:627,v:1},{n:628,v:1}] },{ nome: "E.E.B. JOÃO DURVAL MULLER", secoes: [{n:533,v:2},{n:536,v:1}] }]}, { bairro: "Velha Grande", total: 1, locais: [{ nome: "E.B.M. CONSELHEIRO MAFRA", secoes: [{n:520,v:1}] }]}, { bairro: "Vila Nova", total: 15, locais: [{ nome: "E.E.B. VICTOR HERING", secoes: [{n:539,v:1},{n:540,v:1},{n:541,v:1},{n:542,v:1},{n:543,v:2},{n:544,v:1},{n:546,v:2},{n:547,v:2},{n:548,v:2},{n:549,v:2}] }]} ];
     const sectionTotalsData = { 691:{aptos:350, comparecimento:298, brancosNulos:15}, 692:{aptos:350, comparecimento:297, brancosNulos:12}, 693:{aptos:350, comparecimento:319, brancosNulos:20}, 694:{aptos:350, comparecimento:320, brancosNulos:18}, 695:{aptos:350, comparecimento:318, brancosNulos:22}, 696:{aptos:350, comparecimento:310, brancosNulos:14}, 701:{aptos:350, comparecimento:312, brancosNulos:11}, 706:{aptos:350, comparecimento:316, brancosNulos:19}, 503:{aptos:345, comparecimento:291, brancosNulos:25}, 504:{aptos:345, comparecimento:291, brancosNulos:21}, 505:{aptos:345, comparecimento:290, brancosNulos:30}, 506:{aptos:345, comparecimento:290, brancosNulos:28}, 507:{aptos:345, comparecimento:291, brancosNulos:17}, 508:{aptos:345, comparecimento:292, brancosNulos:15}, 509:{aptos:345, comparecimento:292, brancosNulos:23}, 510:{aptos:345, comparecimento:292, brancosNulos:22}, 511:{aptos:345, comparecimento:290, brancosNulos:14}, 743:{aptos:345, comparecimento:294, brancosNulos:18}, 138:{aptos:360, comparecimento:319, brancosNulos:31}, 648:{aptos:360, comparecimento:312, brancosNulos:29}, 649:{aptos:360, comparecimento:312, brancosNulos:35}, 650:{aptos:360, comparecimento:313, brancosNulos:31}, 651:{aptos:360, comparecimento:313, brancosNulos:28}, 652:{aptos:360, comparecimento:313, brancosNulos:33}, 653:{aptos:360, comparecimento:313, brancosNulos:25}, 654:{aptos:360, comparecimento:314, brancosNulos:27}, 655:{aptos:360, comparecimento:314, brancosNulos:21}, 656:{aptos:360, comparecimento:314, brancosNulos:29}, 658:{aptos:360, comparecimento:314, brancosNulos:30}, 659:{aptos:360, comparecimento:314, brancosNulos:19}, 660:{aptos:360, comparecimento:314, brancosNulos:24}, 661:{aptos:360, comparecimento:315, brancosNulos:28}, 662:{aptos:360, comparecimento:315, brancosNulos:32}, 663:{aptos:360, comparecimento:315, brancosNulos:18}, 664:{aptos:360, comparecimento:315, brancosNulos:26}, 665:{aptos:360, comparecimento:315, brancosNulos:22}, 666:{aptos:360, comparecimento:315, brancosNulos:19}, 667:{aptos:360, comparecimento:316, brancosNulos:27}, 668:{aptos:360, comparecimento:316, brancosNulos:23}, 669:{aptos:360, comparecimento:316, brancosNulos:25}, 587:{aptos:355, comparecimento:318, brancosNulos:20}, 588:{aptos:355, comparecimento:318, brancosNulos:24}, 589:{aptos:355, comparecimento:318, brancosNulos:18}, 590:{aptos:355, comparecimento:318, brancosNulos:21}, 591:{aptos:355, comparecimento:318, brancosNulos:15}, 592:{aptos:355, comparecimento:319, brancosNulos:17}, 593:{aptos:355, comparecimento:319, brancosNulos:23}, 594:{aptos:355, comparecimento:319, brancosNulos:19}, 595:{aptos:355, comparecimento:319, brancosNulos:25}, 598:{aptos:355, comparecimento:319, brancosNulos:22}, 600:{aptos:355, comparecimento:319, brancosNulos:16}, 601:{aptos:355, comparecimento:318, brancosNulos:28}, 602:{aptos:355, comparecimento:318, brancosNulos:14}, 603:{aptos:355, comparecimento:318, brancosNulos:20} };
-    const competitorData = { 
-        "Velha": {"Gabriel Gabe": 102, "João da Silva": 155, "Maria Santos": 120, "Carlos Pereira": 95, "Ana Oliveira": 80}, 
-        "Água Verde": {"Gabriel Gabe": 57, "João da Silva": 80, "Maria Santos": 65, "Carlos Pereira": 50, "Ana Oliveira": 40}, 
-        "Escola Agrícola": {"Gabriel Gabe": 46, "João da Silva": 90, "Maria Santos": 75, "Carlos Pereira": 60, "Ana Oliveira": 55} 
-    };
+    const competitorData = { "Velha": {"Gabriel Gabe": 102, "João da Silva": 155, "Maria Santos": 120, "Carlos Pereira": 95, "Ana Oliveira": 80}, "Água Verde": {"Gabriel Gabe": 57, "João da Silva": 80, "Maria Santos": 65, "Carlos Pereira": 50, "Ana Oliveira": 40}, "Escola Agrícola": {"Gabriel Gabe": 46, "João da Silva": 90, "Maria Santos": 75, "Carlos Pereira": 60, "Ana Oliveira": 55} };
+    const allBairros = [...new Set(electionData.map(d => d.bairro))].sort();
 
-    // DATA PROCESSING
-    const totalVotes = electionData.reduce((acc, curr) => acc + curr.total, 0);
+    // --- DATA PROCESSING (Shared) ---
     const locationsData = {};
     const bairroData = {};
-
     electionData.forEach(bairro => {
-        if(!bairroData[bairro.bairro]) {
-            bairroData[bairro.bairro] = {
-                nome: bairro.bairro,
-                totalVotos: 0,
-                totalComparecimento: 0,
-                totalAptos: 0,
-                totalBrancosNulos: 0,
-                totalAbstention: 0,
-            };
-        }
+        if(!bairroData[bairro.bairro]) { bairroData[bairro.bairro] = { nome: bairro.bairro, totalVotos: 0, totalComparecimento: 0, totalAptos: 0, totalBrancosNulos: 0, totalAbstention: 0, }; }
         bairroData[bairro.bairro].totalVotos += bairro.total;
-
         bairro.locais.forEach(local => {
             const localKey = `${local.nome.replace(/\s+/g, '-')}-${bairro.bairro.replace(/\s+/g, '-')}`;
-            if (!locationsData[localKey]) {
-                locationsData[localKey] = { nome: local.nome, bairro: bairro.bairro, secoes: [], totalVotos: 0, totalComparecimento: 0, totalAptos: 0, totalBrancosNulos: 0 };
-            }
+            if (!locationsData[localKey]) { locationsData[localKey] = { nome: local.nome, bairro: bairro.bairro, secoes: [], totalVotos: 0, totalComparecimento: 0, totalAptos: 0, totalBrancosNulos: 0 }; }
             local.secoes.forEach(secao => {
                 const sectionData = sectionTotalsData[secao.n] || {aptos: 350, comparecimento: 300, brancosNulos: 20};
-                const secaoCompleta = {
-                    n: secao.n,
-                    v: secao.v,
-                    comparecimento: sectionData.comparecimento,
-                    penetration: (sectionData.comparecimento > 0) ? (secao.v / sectionData.comparecimento) * 100 : 0
-                };
+                const secaoCompleta = { n: secao.n, v: secao.v, comparecimento: sectionData.comparecimento, penetration: (sectionData.comparecimento > 0) ? (secao.v / sectionData.comparecimento) * 100 : 0 };
                 locationsData[localKey].secoes.push(secaoCompleta);
                 locationsData[localKey].totalVotos += secao.v;
                 locationsData[localKey].totalComparecimento += sectionData.comparecimento;
                 locationsData[localKey].totalAptos += sectionData.aptos;
                 locationsData[localKey].totalBrancosNulos += sectionData.brancosNulos;
-
                 bairroData[bairro.bairro].totalComparecimento += sectionData.comparecimento;
                 bairroData[bairro.bairro].totalAptos += sectionData.aptos;
                 bairroData[bairro.bairro].totalBrancosNulos += sectionData.brancosNulos;
             });
         });
     });
-
     Object.values(bairroData).forEach(b => {
         b.totalAbstention = b.totalAptos - b.totalComparecimento;
         b.opportunity = b.totalAbstention + b.totalBrancosNulos;
         b.penetration = (b.totalComparecimento > 0) ? (b.totalVotos / b.totalComparecimento) * 100 : 0;
     });
-
     Object.values(locationsData).forEach(local => {
         local.penetration = (local.totalComparecimento > 0) ? (local.totalVotos / local.totalComparecimento) * 100 : 0;
         local.abstentionCount = local.totalAptos - local.totalComparecimento;
@@ -205,188 +369,303 @@ document.addEventListener('DOMContentLoaded', () => {
         local.brancosNulosPerc = (local.totalComparecimento > 0) ? (local.totalBrancosNulos / local.totalComparecimento) * 100 : 0;
     });
 
-    const sortedLocationsByVotes = Object.values(locationsData).sort((a, b) => b.totalVotos - a.totalVotos);
-    const sortedLocationsByPenetration = Object.values(locationsData).sort((a, b) => b.penetration - a.penetration);
-    const sortedLocationsByAbstention = Object.values(locationsData).sort((a, b) => b.abstentionCount - a.abstentionCount);
-    
-    // RENDER METRICS & TABLE
-    document.getElementById('totalVotes').textContent = totalVotes;
-    document.getElementById('totalLocations').textContent = Object.keys(locationsData).length;
-    const strongestLocation = sortedLocationsByVotes[0];
-    document.getElementById('strongestLocationName').textContent = strongestLocation.nome;
-    document.getElementById('strongestLocationVotes').textContent = `${strongestLocation.totalVotos} votos`;
-    const highestPenetration = sortedLocationsByPenetration[0];
-    document.getElementById('highestPenetrationLocation').textContent = highestPenetration.nome;
-    document.getElementById('highestPenetrationValue').textContent = `${highestPenetration.penetration.toFixed(2)}%`;
-    const highestAbstention = sortedLocationsByAbstention[0];
-    document.getElementById('highestAbstentionLocation').textContent = highestAbstention.nome;
-    document.getElementById('highestAbstentionValue').textContent = `${highestAbstention.abstentionCount} abstenções`;
-
-    const locaisTableBody = document.getElementById('locaisTable');
-    locaisTableBody.innerHTML = ''; 
-    sortedLocationsByVotes.forEach((local, index) => {
-        const localKey = `${local.nome.replace(/\s+/g, '-')}-${local.bairro.replace(/\s+/g, '-')}`;
-        const mainRow = `
-            <tr class="location-row hover:bg-gray-700/50" data-location-key="${localKey}">
-                <td class="p-3">${index + 1}</td>
-                <td class="p-3 font-semibold sticky left-0 bg-gray-800">${local.nome}</td>
-                <td class="p-3">${local.bairro}</td>
-                <td class="p-3 text-right font-bold text-lg text-cyan-400">${local.totalVotos}</td>
-                <td class="p-3 text-right font-bold ${local.penetration > 1.5 ? 'text-teal-400' : 'text-gray-300'}">${local.penetration.toFixed(2)}%</td>
-                <td class="p-3 text-right text-gray-400">${local.totalAptos}</td>
-                <td class="p-3 text-right ${local.abstentionPerc > 15 ? 'text-amber-400' : 'text-gray-300'}">${local.abstentionPerc.toFixed(1)}% (${local.abstentionCount})</td>
-                <td class="p-3 text-right ${local.brancosNulosPerc > 8 ? 'text-amber-400' : 'text-gray-300'}">${local.brancosNulosPerc.toFixed(1)}% (${local.totalBrancosNulos})</td>
-            </tr>
-        `;
-        const detailsRow = `
-            <tr class="hidden details-row" data-details-for="${localKey}">
-                <td colspan="8" class="p-0"><div class="details-container bg-gray-700/50 p-4"></div></td>
-            </tr>
-        `;
-        locaisTableBody.innerHTML += mainRow + detailsRow;
-    });
-
-    locaisTableBody.addEventListener('click', (e) => {
-        const row = e.target.closest('tr.location-row');
-        if (!row) return;
-
-        const locationKey = row.dataset.locationKey;
-        const detailsRow = document.querySelector(`tr[data-details-for="${locationKey}"]`);
+    // --- TAB 2024 LOGIC ---
+    const initTab2024 = () => {
+        const totalVotes = electionData.reduce((acc, curr) => acc + curr.total, 0);
+        const sortedLocationsByVotes = Object.values(locationsData).sort((a, b) => b.totalVotos - a.totalVotos);
+        const sortedLocationsByPenetration = Object.values(locationsData).sort((a, b) => b.penetration - a.penetration);
+        const sortedLocationsByAbstention = Object.values(locationsData).sort((a, b) => b.abstentionCount - a.abstentionCount);
         
-        if (detailsRow) {
-            detailsRow.classList.toggle('hidden');
-            const detailsContainer = detailsRow.querySelector('.details-container');
-            if (!detailsContainer.hasChildNodes() && !detailsRow.classList.contains('hidden')) {
-                const locationData = locationsData[locationKey];
-                let detailsHtml = `
-                    <h4 class="text-md font-semibold mb-2 text-white">Detalhes das Seções</h4>
-                    <table class="w-full text-xs">
-                        <thead class="text-gray-400 uppercase">
-                            <tr>
-                                <th class="p-2 text-left">Seção</th>
-                                <th class="p-2 text-right">Seus Votos</th>
-                                <th class="p-2 text-right">Total Votantes</th>
-                                <th class="p-2 text-right">Penetração</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-600">
-                `;
-                locationData.secoes.sort((a,b) => b.v - a.v).forEach(sec => {
-                    detailsHtml += `
-                        <tr class="hover:bg-gray-600/50">
-                            <td class="p-2 text-left">${sec.n}</td>
-                            <td class="p-2 text-right font-bold text-cyan-400">${sec.v}</td>
-                            <td class="p-2 text-right text-gray-300">${sec.comparecimento}</td>
-                            <td class="p-2 text-right font-bold ${sec.penetration > 2 ? 'text-teal-400' : 'text-gray-300'}">${sec.penetration.toFixed(2)}%</td>
-                        </tr>
-                    `;
-                });
-                detailsHtml += `</tbody></table>`;
-                detailsContainer.innerHTML = detailsHtml;
-            }
-        }
-    });
+        document.getElementById('totalVotes').textContent = totalVotes;
+        document.getElementById('totalLocations').textContent = Object.keys(locationsData).length;
+        const strongestLocation = sortedLocationsByVotes[0];
+        document.getElementById('strongestLocationName').textContent = strongestLocation.nome;
+        document.getElementById('strongestLocationVotes').textContent = `${strongestLocation.totalVotos} votos`;
+        const highestPenetration = sortedLocationsByPenetration[0];
+        document.getElementById('highestPenetrationLocation').textContent = highestPenetration.nome;
+        document.getElementById('highestPenetrationValue').textContent = `${highestPenetration.penetration.toFixed(2)}%`;
+        const highestAbstention = sortedLocationsByAbstention[0];
+        document.getElementById('highestAbstentionLocation').textContent = highestAbstention.nome;
+        document.getElementById('highestAbstentionValue').textContent = `${highestAbstention.abstentionCount} abstenções`;
 
-    // STRATEGIC MAP CHART
-    const drawStrategicMap = () => {
-        const ctx = document.getElementById('strategicMapChart').getContext('2d');
-        const mapData = Object.values(bairroData);
+        const locaisTableBody = document.getElementById('locaisTable');
+        locaisTableBody.innerHTML = ''; 
+        sortedLocationsByVotes.forEach((local, index) => {
+            const localKey = `${local.nome.replace(/\s+/g, '-')}-${local.bairro.replace(/\s+/g, '-')}`;
+            locaisTableBody.innerHTML += `
+                <tr class="location-row hover:bg-gray-700/50" data-location-key="${localKey}">
+                    <td class="p-3">${index + 1}</td>
+                    <td class="p-3 font-semibold sticky left-0 bg-gray-800">${local.nome}</td>
+                    <td class="p-3">${local.bairro}</td>
+                    <td class="p-3 text-right font-bold text-lg text-cyan-400">${local.totalVotos}</td>
+                    <td class="p-3 text-right font-bold ${local.penetration > 1.5 ? 'text-teal-400' : 'text-gray-300'}">${local.penetration.toFixed(2)}%</td>
+                    <td class="p-3 text-right text-gray-400">${local.totalAptos}</td>
+                    <td class="p-3 text-right ${local.abstentionPerc > 15 ? 'text-amber-400' : 'text-gray-300'}">${local.abstentionPerc.toFixed(1)}% (${local.abstentionCount})</td>
+                    <td class="p-3 text-right ${local.brancosNulosPerc > 8 ? 'text-amber-400' : 'text-gray-300'}">${local.brancosNulosPerc.toFixed(1)}% (${local.totalBrancosNulos})</td>
+                </tr>
+                <tr class="hidden details-row" data-details-for="${localKey}"><td colspan="8" class="p-0"><div class="details-container bg-gray-700/50 p-4"></div></td></tr>`;
+        });
 
-        const maxAptos = Math.max(...mapData.map(b => b.totalAptos));
-        const maxOpportunity = Math.max(...mapData.map(b => b.opportunity));
-
-        const getCompetitorInfo = (bairro) => {
-            const data = competitorData[bairro.nome];
-            if (!data) return 'N/A';
-            let mainCompetitor = '';
-            let maxVotes = -1;
-            for (const [key, value] of Object.entries(data)) {
-                if (key !== 'Gabriel Gabe' && value > maxVotes) {
-                    maxVotes = value;
-                    mainCompetitor = key;
-                }
-            }
-            return `${mainCompetitor} (${maxVotes} votos)`;
-        };
-        
-        new Chart(ctx, {
-            type: 'bubble',
-            data: {
-                datasets: mapData.map(b => ({
-                    label: b.nome,
-                    data: [{
-                        x: Math.random() * 100, // Position is random for visualization
-                        y: Math.random() * 100,
-                        r: (b.totalAptos / maxAptos) * 50 + 10, // Radius based on total voters
-                    }],
-                    backgroundColor: `rgba(251, 191, 36, ${Math.max(b.opportunity / maxOpportunity, 0.2)})`, // Color based on opportunity
-                    borderColor: '#fcd34d',
-                    borderWidth: 2,
-                })).concat(
-                    mapData.map(b => ({
-                        label: `Votos ${b.nome}`,
-                        data: [{
-                            x: Math.random() * 100, // Need to match the random position of parent bubble
-                            y: Math.random() * 100,
-                            r: (b.totalVotos / maxAptos) * 50 + 2, // Your votes
-                        }],
-                        backgroundColor: 'rgba(34, 211, 238, 0.9)',
-                        borderColor: '#22d3ee',
-                    }))
-                )
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        enabled: true,
-                        callbacks: {
-                            label: function(context) {
-                                const bairroName = context.dataset.label.replace('Votos ', '');
-                                const data = bairroData[bairroName];
-                                if(!data) return '';
-                                return [
-                                    `Bairro: ${data.nome}`,
-                                    `Seus Votos: ${data.totalVotos} (${data.penetration.toFixed(2)}%)`,
-                                    `Eleitores Aptos: ${data.totalAptos}`,
-                                    `Oportunidade (Ausentes+B/N): ${data.opportunity} votos`,
-                                    `Principal Concorrente: ${getCompetitorInfo(data)}`
-                                ];
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { display: false, min: -10, max: 110 },
-                    y: { display: false, min: -10, max: 110 }
-                },
-                layout: {
-                    padding: 20
-                },
-                 animation: {
-                    onComplete: (chart) => {
-                        const firstDataset = chart.chart.data.datasets;
-                        const secondDataset = firstDataset.slice(firstDataset.length/2);
-                        firstDataset.slice(0, firstDataset.length/2).forEach((dataset, index) => {
-                            const meta = chart.chart.getDatasetMeta(index);
-                            const meta2 = chart.chart.getDatasetMeta(index + firstDataset.length/2);
-                            if (meta.data.length > 0 && meta2.data.length > 0) {
-                                const firstBubble = meta.data[0];
-                                const secondBubble = meta2.data[0];
-                                secondBubble.x = firstBubble.x;
-                                secondBubble.y = firstBubble.y;
-                            }
-                        });
-                        chart.chart.update();
-                    }
+        locaisTableBody.addEventListener('click', (e) => {
+            const row = e.target.closest('tr.location-row');
+            if (!row) return;
+            const locationKey = row.dataset.locationKey;
+            const detailsRow = document.querySelector(`tr[data-details-for="${locationKey}"]`);
+            if (detailsRow) {
+                detailsRow.classList.toggle('hidden');
+                const detailsContainer = detailsRow.querySelector('.details-container');
+                if (!detailsContainer.hasChildNodes() && !detailsRow.classList.contains('hidden')) {
+                    const locationData = locationsData[locationKey];
+                    let detailsHtml = `<h4 class="text-md font-semibold mb-2 text-white">Detalhes das Seções</h4><table class="w-full text-xs"><thead class="text-gray-400 uppercase"><tr><th class="p-2 text-left">Seção</th><th class="p-2 text-right">Seus Votos</th><th class="p-2 text-right">Total Votantes</th><th class="p-2 text-right">Penetração</th></tr></thead><tbody class="divide-y divide-gray-600">`;
+                    locationData.secoes.sort((a,b) => b.v - a.v).forEach(sec => {
+                        detailsHtml += `<tr class="hover:bg-gray-600/50"><td class="p-2 text-left">${sec.n}</td><td class="p-2 text-right font-bold text-cyan-400">${sec.v}</td><td class="p-2 text-right text-gray-300">${sec.comparecimento}</td><td class="p-2 text-right font-bold ${sec.penetration > 2 ? 'text-teal-400' : 'text-gray-300'}">${sec.penetration.toFixed(2)}%</td></tr>`;
+                    });
+                    detailsHtml += `</tbody></table>`;
+                    detailsContainer.innerHTML = detailsHtml;
                 }
             }
         });
+
+        const drawStrategicMap = () => {
+            const ctx = document.getElementById('strategicMapChart').getContext('2d');
+            const mapData = Object.values(bairroData);
+            const maxAptos = Math.max(...mapData.map(b => b.totalAptos));
+            const maxOpportunity = Math.max(...mapData.map(b => b.opportunity));
+            const getCompetitorInfo = (bairro) => {
+                const data = competitorData[bairro.nome];
+                if (!data) return 'N/A';
+                let mainCompetitor = '', maxVotes = -1;
+                for (const [key, value] of Object.entries(data)) {
+                    if (key !== 'Gabriel Gabe' && value > maxVotes) { maxVotes = value; mainCompetitor = key; }
+                }
+                return `${mainCompetitor} (${maxVotes} votos)`;
+            };
+            
+            const datasets = [];
+            const positions = {}; // Store positions to sync bubbles
+            mapData.forEach(b => {
+                positions[b.nome] = { x: Math.random() * 100, y: Math.random() * 100 };
+                datasets.push({
+                    label: b.nome,
+                    data: [{ ...positions[b.nome], r: (b.totalAptos / maxAptos) * 50 + 10 }],
+                    backgroundColor: `rgba(251, 191, 36, ${Math.max(b.opportunity / maxOpportunity, 0.2)})`,
+                    borderColor: '#fcd34d', borderWidth: 2,
+                });
+            });
+            mapData.forEach(b => {
+                datasets.push({
+                    label: `Votos ${b.nome}`,
+                    data: [{ ...positions[b.nome], r: (b.totalVotos / maxAptos) * 50 + 4 }],
+                    backgroundColor: 'rgba(34, 211, 238, 0.9)', borderColor: '#22d3ee',
+                });
+            });
+
+            new Chart(ctx, {
+                type: 'bubble', data: { datasets },
+                options: { responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false },
+                        tooltip: { enabled: true,
+                            callbacks: {
+                                label: function(context) {
+                                    const bairroName = context.dataset.label.replace('Votos ', '');
+                                    const data = bairroData[bairroName];
+                                    if(!data) return '';
+                                    return [ `Bairro: ${data.nome}`, `Seus Votos: ${data.totalVotos} (${data.penetration.toFixed(2)}%)`, `Eleitores Aptos: ${data.totalAptos}`, `Oportunidade (Ausentes+B/N): ${data.opportunity} votos`, `Principal Concorrente: ${getCompetitorInfo(data)}` ];
+                                }
+                            }
+                        }
+                    },
+                    scales: { x: { display: false }, y: { display: false } },
+                    layout: { padding: 20 }
+                }
+            });
+        };
+        drawStrategicMap();
     };
-    
-    drawStrategicMap();
+
+    // --- TAB 2028 LOGIC ---
+    const initTab2028 = () => {
+        // Meta
+        const goalInput = document.getElementById('goalInput');
+        const gaugeFill = document.getElementById('gaugeFill');
+        const gapToGoalText = document.getElementById('gapToGoalText');
+        
+        const baselineVotes = 319;
+        const projectedQE = 7292;
+
+        const updateDashboard2028 = () => {
+            const goal = parseInt(goalInput.value) || 0;
+            const needed = Math.max(0, goal - baselineVotes);
+            
+            if (gapToGoalText) {
+                gapToGoalText.textContent = needed.toLocaleString('pt-BR');
+            }
+            if (gaugeFill) {
+                const percentageOfQE = Math.min((goal / projectedQE) * 100, 100);
+                const rotation = (percentageOfQE / 100) * 180;
+                gaugeFill.style.transform = `rotate(${rotation}deg)`;
+            }
+        };
+        if(goalInput) {
+            goalInput.addEventListener('input', updateDashboard2028);
+            goalInput.addEventListener('change', () => { if(!goalInput.value) goalInput.value = 0; updateDashboard2028(); });
+        }
+        
+        // Roadmap
+        const roadmapContainer = document.getElementById('roadmap-container');
+        const roadmapProgress = document.getElementById('roadmapProgress');
+        const roadmapProgressText = document.getElementById('roadmapProgressText');
+        const roadmapItems = [
+            { year: 2025, title: 'Construção de Capital Político', tasks: ['Mapeamento Social', 'Fortalecimento da Presença Digital', 'Agenda de Escuta'] },
+            { year: 2026, title: 'Expansão da Rede', tasks: ['Organização de Pequenos Eventos', 'Definição de Bandeiras', 'Formação de Grupo de Apoio'] },
+            { year: 2027, title: 'Posicionamento e Voz', tasks: ['Apresentação de Projetos e Propostas', 'Relações com a Imprensa', 'Solidificação da Base'] },
+            { year: 2028, title: 'Execução de Campanha', tasks: ['Lançamento da Campanha', 'Agenda Intensa de Rua', 'Mobilização Final'] }
+        ];
+        let totalTasks = 0;
+        roadmapContainer.innerHTML = roadmapItems.map(item => {
+            totalTasks += item.tasks.length;
+            return `
+                <div class="mb-12 timeline-item"><div class="dot"></div><div class="ml-10">
+                    <time class="mb-1 text-sm font-normal leading-none text-cyan-300">${item.year} - ANO ${item.year - 2024}: ${item.title.split(' ')[0].toUpperCase()}</time>
+                    <h3 class="text-2xl font-semibold text-white">${item.title}</h3>
+                    <div class="mt-4 space-y-2">
+                        ${item.tasks.map(task => `
+                            <label class="flex items-center space-x-3 text-slate-300">
+                                <input type="checkbox" class="roadmap-task bg-gray-700 border-gray-500 rounded text-cyan-500 focus:ring-cyan-600">
+                                <span>${task}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div></div>`;
+        }).join('');
+        
+        const updateRoadmapProgress = () => {
+            const checkedTasks = document.querySelectorAll('.roadmap-task:checked').length;
+            const progress = (checkedTasks / totalTasks) * 100;
+            roadmapProgress.style.width = `${progress}%`;
+            roadmapProgressText.textContent = `${Math.round(progress)}%`;
+        };
+        document.querySelectorAll('.roadmap-task').forEach(task => task.addEventListener('change', updateRoadmapProgress));
+        
+        // Pautas
+        const pautaInput = document.getElementById('pautaInput');
+        const pautaBairroSelect = document.getElementById('pautaBairroSelect');
+        const addPautaBtn = document.getElementById('addPautaBtn');
+        const pautasList = document.getElementById('pautasList');
+        let pautas = JSON.parse(localStorage.getItem('pautas_gg')) || [];
+        
+        const renderPautas = () => {
+            if (pautas.length === 0) {
+                pautasList.innerHTML = '<p class="text-slate-400">Nenhuma pauta cadastrada.</p>';
+                return;
+            }
+            pautasList.innerHTML = pautas.map((pauta, index) => `
+                <div class="bg-slate-800 p-3 rounded-lg flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-white">${pauta.text}</p>
+                        <p class="text-xs text-cyan-400">${pauta.bairro}</p>
+                    </div>
+                    <button class="delete-pauta-btn text-red-400 hover:text-red-300" data-index="${index}">✖</button>
+                </div>
+            `).join('');
+        };
+        addPautaBtn.addEventListener('click', () => {
+            if (pautaInput.value.trim() === '') return;
+            pautas.push({ text: pautaInput.value, bairro: pautaBairroSelect.value });
+            localStorage.setItem('pautas_gg', JSON.stringify(pautas));
+            pautaInput.value = '';
+            renderPautas();
+        });
+        pautasList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-pauta-btn')) {
+                pautas.splice(e.target.dataset.index, 1);
+                localStorage.setItem('pautas_gg', JSON.stringify(pautas));
+                renderPautas();
+            }
+        });
+
+        // CRM
+        const crmName = document.getElementById('crmName');
+        const crmBairro = document.getElementById('crmBairro');
+        const crmStatus = document.getElementById('crmStatus');
+        const addContactBtn = document.getElementById('addContactBtn');
+        const crmTableBody = document.getElementById('crmTableBody');
+        let contacts = JSON.parse(localStorage.getItem('contacts_gg')) || [];
+
+        const statusColors = { "A Contactar": "bg-gray-500", "Neutro": "bg-yellow-500", "Apoiador": "bg-green-500", "Liderança": "bg-cyan-500" };
+        const renderContacts = () => {
+            if (contacts.length === 0) {
+                crmTableBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">Nenhum contato cadastrado.</td></tr>';
+                return;
+            }
+            crmTableBody.innerHTML = contacts.map((contact, index) => `
+                <tr class="hover:bg-gray-700/50">
+                    <td class="p-3 font-bold">${contact.name}</td>
+                    <td class="p-3">${contact.bairro}</td>
+                    <td class="p-3"><span class="px-2 py-1 text-xs font-semibold rounded-full ${statusColors[contact.status]} text-white">${contact.status}</span></td>
+                    <td class="p-3"><button class="delete-contact-btn text-red-400 hover:text-red-300" data-index="${index}">Remover</button></td>
+                </tr>
+            `).join('');
+        };
+        addContactBtn.addEventListener('click', () => {
+            if (crmName.value.trim() === '') return;
+            contacts.push({ name: crmName.value, bairro: crmBairro.value, status: crmStatus.value });
+            localStorage.setItem('contacts_gg', JSON.stringify(contacts));
+            crmName.value = '';
+            renderContacts();
+        });
+        crmTableBody.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-contact-btn')) {
+                contacts.splice(e.target.dataset.index, 1);
+                localStorage.setItem('contacts_gg', JSON.stringify(contacts));
+                renderContacts();
+            }
+        });
+
+        // Populate selects
+        const bairroOptions = allBairros.map(b => `<option value="${b}">${b}</option>`).join('');
+        pautaBairroSelect.innerHTML = bairroOptions;
+        crmBairro.innerHTML = bairroOptions;
+        
+        // Initial renders for tab 2028
+        updateDashboard2028();
+        updateRoadmapProgress();
+        renderPautas();
+        renderContacts();
+    };
+
+
+    // --- TAB CONTROL ---
+    const tab2024 = document.getElementById('tab-2024');
+    const tab2028 = document.getElementById('tab-2028');
+    const content2024 = document.getElementById('content-2024');
+    const content2028 = document.getElementById('content-2028');
+    let is2028Initialized = false;
+
+    tab2024.addEventListener('click', () => {
+        tab2024.classList.add('active', 'text-cyan-400');
+        tab2024.classList.remove('text-gray-400', 'hover:text-cyan-400');
+        tab2028.classList.remove('active', 'text-cyan-400');
+        tab2028.classList.add('text-gray-400', 'hover:text-cyan-400');
+        content2024.classList.remove('hidden');
+        content2028.classList.add('hidden');
+    });
+
+    tab2028.addEventListener('click', () => {
+        tab2028.classList.add('active', 'text-cyan-400');
+        tab2028.classList.remove('text-gray-400', 'hover:text-cyan-400');
+        tab2024.classList.remove('active', 'text-cyan-400');
+        tab2024.classList.add('text-gray-400', 'hover:text-cyan-400');
+        content2028.classList.remove('hidden');
+        content2024.classList.add('hidden');
+        if (!is2028Initialized) {
+            initTab2028();
+            is2028Initialized = true;
+        }
+    });
+
+    // Initial load
+    initTab2024();
 });
 </script>
 </body>
